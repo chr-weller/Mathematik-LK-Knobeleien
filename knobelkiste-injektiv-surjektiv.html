@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knobelkiste · Injektiv, surjektiv, bijektiv</title>
+<!--
+  KNOBELKISTE – Hinweise für die Weiterentwicklung (z. B. mit Claude Code)
+  ------------------------------------------------------------------------
+  * Eine einzige, abhängigkeitsfreie Datei (kein CDN nötig) – läuft auch offline und auf GitHub Pages.
+  * Alle Knobelaufgaben stehen im Array BLUETEN (unten im <script>).
+    Eine neue Blüte = ein neues Objekt:
+      { id: 'E', titel: '…', thema: '…', stern: false,
+        blaetter: [ { text: '…', tipp: '…', loesung: '…' }, … ] }   // 4 Blätter, von leicht nach schwer
+    Texte dürfen einfaches HTML enthalten (<b>, <i>, <span class="f">Formel</span>).
+  * Der Fortschritt ("erledigt") wird pro Browser in localStorage gespeichert (Schlüssel: STORAGE_KEY).
+  * Idee für ein Repo: pro Thema eine Datei mit eigenem BLUETEN-Array, gemeinsames CSS/JS auslagern,
+    eine Startseite verlinkt alle Themen.
+-->
+<style>
+  :root {
+    --bg: #faf7f2;
+    --paper: #ffffff;
+    --ink: #1f2430;
+    --muted: #5d6474;
+    --line: #e4ddd2;
+    --accent: #2f6fdb;
+    --accent-soft: #e6eefc;
+    --warn: #e0a019;
+    --warn-soft: #fdf2d6;
+    --good: #2e9d63;
+    --good-soft: #e1f4ea;
+    --bad: #c94f4f;
+    --bad-soft: #f8e3e3;
+    --l1: #6cbf84;
+    --l2: #4aa3c7;
+    --l3: #e6a04b;
+    --l4: #d8667a;
+    --star: #d9b13b;
+    --shadow: 0 1px 2px rgba(31,36,48,.06), 0 6px 20px rgba(31,36,48,.06);
+    --radius: 14px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181d;
+      --paper: #1f2229;
+      --ink: #eceef2;
+      --muted: #a3a9b6;
+      --line: #343843;
+      --accent: #7aa7ff;
+      --accent-soft: #24324d;
+      --warn: #f0be4a;
+      --warn-soft: #3d3220;
+      --good: #5cc98c;
+      --good-soft: #1f3529;
+      --bad: #ef8585;
+      --bad-soft: #3e2426;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 var(--sans);
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 80px; }
+
+  /* Kopf */
+  header.hero {
+    padding: 56px 0 28px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+  .kicker { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-family: var(--serif); font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 8px 0 12px; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .lead { max-width: 680px; color: var(--muted); font-size: 18px; margin: 0; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  nav.toc a {
+    text-decoration: none; color: var(--ink); font-size: 14px;
+    padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper);
+  }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+  h2 { font-family: var(--serif); font-size: 28px; margin: 48px 0 6px; }
+  h2 + .sub { color: var(--muted); margin: 0 0 20px; }
+  h3 { font-size: 18px; margin: 0 0 8px; }
+
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 22px 24px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .tag {
+    display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .04em;
+    padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .f { font-family: Cambria, "Times New Roman", var(--serif); white-space: nowrap; }
+  .formel {
+    font-family: Cambria, "Times New Roman", var(--serif);
+    font-size: 17px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 14px; margin: 6px 0 14px; overflow-x: auto;
+  }
+  .rule { display: grid; grid-template-columns: 110px 1fr; gap: 4px 14px; align-items: baseline; margin: 10px 0; }
+  .rule b { font-size: 15px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  .callout {
+    border-left: 4px solid var(--warn); background: var(--warn-soft);
+    padding: 10px 14px; border-radius: 0 10px 10px 0; margin-top: 14px; font-size: 15px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  td.ja { color: var(--good); font-weight: 600; }
+  td.nein { color: var(--bad); font-weight: 600; }
+  .table-scroll { overflow-x: auto; }
+
+  /* Jagd-Labor */
+  .lab { display: grid; grid-template-columns: minmax(300px, 1.1fr) 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 820px) { .lab { grid-template-columns: 1fr; } }
+  .lab svg { width: 100%; height: auto; display: block; user-select: none; }
+  .lab .node { cursor: pointer; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 14px; font-size: 15px; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .stepper button { border: 0; background: transparent; color: var(--ink); width: 32px; height: 30px; font-size: 18px; cursor: pointer; }
+  .stepper button:hover { background: var(--accent-soft); }
+  .stepper span { min-width: 22px; text-align: center; font-weight: 600; }
+  .btn {
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+    padding: 7px 14px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  .pill {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 15px;
+    background: var(--bg); border: 1px solid var(--line); color: var(--muted);
+  }
+  .pill.yes { background: var(--good-soft); border-color: transparent; color: var(--good); }
+  .pill.no { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
+  .lab-msg { font-size: 15px; min-height: 48px; }
+  .challenges { margin: 16px 0 0; padding-left: 20px; font-size: 15px; }
+  .challenges li { margin-bottom: 6px; }
+
+  /* Blüten */
+  .bluete {
+    display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: start;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 720px) { .bluete { grid-template-columns: 1fr; } .flower { max-width: 220px; margin: 0 auto; } }
+  .flower svg { width: 100%; height: auto; display: block; }
+  .petal { cursor: pointer; transition: transform .15s ease; transform-box: fill-box; transform-origin: center; }
+  .petal:hover { transform: scale(1.05); }
+  .petal:focus { outline: none; }
+  .petal:focus-visible ellipse { stroke-width: 4; }
+  .bluete-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .bluete-head h3 { font-family: var(--serif); font-size: 22px; }
+  .progress { font-size: 13px; color: var(--muted); }
+  .level {
+    display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px;
+    color: #fff; margin: 4px 0 10px;
+  }
+  .task { font-size: 16.5px; margin: 0 0 14px; }
+  details {
+    border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; background: var(--bg);
+  }
+  details > summary {
+    cursor: pointer; list-style: none; padding: 9px 14px; font-weight: 600; font-size: 15px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "›"; display: inline-block; transition: transform .15s; font-size: 18px; color: var(--muted); }
+  details[open] > summary::before { transform: rotate(90deg); }
+  details .inner { padding: 0 14px 12px 32px; font-size: 15.5px; }
+  details.tipp > summary { color: var(--accent); }
+  details.loesung > summary { color: var(--good); }
+  .done-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 15px; }
+  .done-row input { width: 18px; height: 18px; accent-color: var(--good); }
+  .hint-empty { color: var(--muted); font-style: italic; }
+
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  footer button { font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">Knobelkiste · Mathematik-LK Q1</div>
+    <h1>Wer trifft wen? <em>Injektiv, surjektiv, bijektiv</em></h1>
+    <p class="lead">Ein kleiner mathematischer Spielplatz zu abstrakten Schreibweisen und anschaulichen Bildchen.</p>
+    <nav class="toc">
+      <a href="#infobox">Infoboxen</a>
+      <a href="#labor">Jagd-Labor</a>
+      <a href="#input">Input</a>
+      <a href="#blueten">Knobel-Blüten</a>
+    </nav>
+  </header>
+
+  <!-- ================= INFOBOXEN ================= -->
+  <section id="infobox">
+    <h2>Zwei Infoboxen, eine Idee</h2>
+    <p class="sub">Links das Bild zum Merken, rechts die Sprache, in der Mathematiker es aufschreiben.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <span class="tag">Infobox 1 · Jäger und Hasen</span>
+        <p>Eine Funktion <span class="f">f: A → B</span> ist eine Jagd. Die Elemente von <span class="f">A</span> sind Jäger, die Elemente von <span class="f">B</span> sind Hasen, und <span class="f">f(x)</span> ist der Hase, den Jäger <span class="f">x</span> trifft.</p>
+        <p class="small muted"><b>Spielregel:</b> Jeder Jäger schießt genau einmal und trifft. Ein Hase darf mehrfach oder gar nicht getroffen werden.</p>
+        <div class="rule"><b>injektiv</b><span>Kein Hase wird doppelt getroffen. <span class="muted">(höchstens ein Treffer pro Hase)</span></span></div>
+        <div class="rule"><b>surjektiv</b><span>Kein Hase überlebt. <span class="muted">(mindestens ein Treffer pro Hase)</span></span></div>
+        <div class="rule"><b>bijektiv</b><span>Jeder Hase genau ein Treffer. <span class="muted">(beides zugleich)</span></span></div>
+        <div class="callout"><b>Umkehrbar</b> heißt: Jeder Hase kann eindeutig sagen, wer ihn getroffen hat, und „zurückschießen“. Das klappt genau bei bijektiven Funktionen.</div>
+      </div>
+
+      <div class="card">
+        <span class="tag">Infobox 2 · Mit Quantoren</span>
+        <p class="small muted">∀ „für alle“ · ∃ „es gibt ein“ · ∃! „es gibt genau ein“ · ⇒ „daraus folgt“ · ∧ „und“</p>
+        <div><b>Funktion</b></div>
+        <div class="formel">∀ x ∈ A &nbsp;∃! y ∈ B : &nbsp;f(x) = y</div>
+        <div><b>injektiv</b></div>
+        <div class="formel">∀ x₁, x₂ ∈ A : &nbsp;f(x₁) = f(x₂) ⇒ x₁ = x₂</div>
+        <div><b>surjektiv</b></div>
+        <div class="formel">∀ y ∈ B &nbsp;∃ x ∈ A : &nbsp;f(x) = y</div>
+        <div><b>bijektiv</b></div>
+        <div class="formel">∀ y ∈ B &nbsp;∃! x ∈ A : &nbsp;f(x) = y</div>
+        <p class="small">Vergleiche die erste und die letzte Zeile: Bei einer Bijektion gilt dieselbe Regel in beide Richtungen. Darum ist <span class="f">f⁻¹</span> wieder eine Funktion.</p>
+        <div class="callout"><b>Verneinen:</b> ∀ wird zu ∃, ∃ wird zu ∀, der Rest wird verneint. Nicht surjektiv: <span class="f">∃ y ∈ B ∀ x ∈ A : f(x) ≠ y</span>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LABOR ================= -->
+  <section id="labor">
+    <h2>Jagd-Labor</h2>
+    <p class="sub">Klicke erst einen Jäger an, dann den Hasen, den er treffen soll. Die Anzeige prüft live, welche Eigenschaften deine Jagd hat.</p>
+    <div class="card lab">
+      <div>
+        <div class="controls">
+          <span>Jäger <span class="stepper"><button type="button" data-step="j-">−</button><span id="nJ">3</span><button type="button" data-step="j+">+</button></span></span>
+          <span>Hasen <span class="stepper"><button type="button" data-step="h-">−</button><span id="nH">3</span><button type="button" data-step="h+">+</button></span></span>
+          <button type="button" class="btn" id="labRandom">Zufällige Jagd</button>
+          <button type="button" class="btn" id="labReset">Leeren</button>
+        </div>
+        <svg id="labSvg" viewBox="0 0 360 260" role="img" aria-label="Pfeildiagramm von Jägern zu Hasen"></svg>
+      </div>
+      <div>
+        <div class="pills">
+          <div class="pill" id="pFunc"><span>Funktion</span><span>–</span></div>
+          <div class="pill" id="pInj"><span>injektiv</span><span>–</span></div>
+          <div class="pill" id="pSurj"><span>surjektiv</span><span>–</span></div>
+          <div class="pill" id="pBij"><span>bijektiv</span><span>–</span></div>
+        </div>
+        <div class="lab-msg" id="labMsg"></div>
+        <ol class="challenges">
+          <li>Baue mit 3 Jägern und 4 Hasen eine injektive Jagd.</li>
+          <li>Versuche mit 3 Jägern und 4 Hasen eine surjektive Jagd. Warum gelingt es nie?</li>
+          <li>Wie viele verschiedene bijektive Jagden gibt es mit 3 Jägern und 3 Hasen?</li>
+          <li>Stelle 4 Jäger und 4 Hasen ein. Kannst du eine Jagd bauen, die injektiv, aber nicht surjektiv ist?</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INPUT ================= -->
+  <section id="input">
+    <h2>Input: Gleicher Term, andere Eigenschaften</h2>
+    <p class="sub">Injektivität steuerst du über die Definitionsmenge (Jäger aussortieren), Surjektivität über die Zielmenge (verschonte Hasen aussortieren).</p>
+    <div class="grid2">
+      <div class="card table-scroll">
+        <table>
+          <thead><tr><th>Term</th><th>A → B</th><th>inj.</th><th>surj.</th><th>Umkehrung</th></tr></thead>
+          <tbody>
+            <tr><td class="f">x²</td><td class="f">ℝ → ℝ</td><td class="nein">nein</td><td class="nein">nein</td><td>–</td></tr>
+            <tr><td class="f">x²</td><td class="f">ℝ → [0; ∞)</td><td class="nein">nein</td><td class="ja">ja</td><td>–</td></tr>
+            <tr><td class="f">x²</td><td class="f">[0; ∞) → ℝ</td><td class="ja">ja</td><td class="nein">nein</td><td>–</td></tr>
+            <tr><td class="f">x²</td><td class="f">[0; ∞) → [0; ∞)</td><td class="ja">ja</td><td class="ja">ja</td><td class="f">√x</td></tr>
+            <tr><td class="f">eˣ</td><td class="f">ℝ → ℝ</td><td class="ja">ja</td><td class="nein">nein</td><td>–</td></tr>
+            <tr><td class="f">eˣ</td><td class="f">ℝ → (0; ∞)</td><td class="ja">ja</td><td class="ja">ja</td><td class="f">ln x</td></tr>
+            <tr><td class="f">x³</td><td class="f">ℝ → ℝ</td><td class="ja">ja</td><td class="ja">ja</td><td class="f">∛x</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Verbindung zur Analysis</h3>
+        <ul class="small" style="padding-left:18px;margin:0">
+          <li>Streng monoton ⇒ injektiv: Zwei Jäger auf verschiedener „Höhe“ treffen verschiedene Hasen.</li>
+          <li><span class="f">f′(x) &gt; 0</span> für alle x ⇒ streng monoton ⇒ injektiv. Umgekehrt nicht: <span class="f">x³</span> ist injektiv, obwohl <span class="f">f′(0) = 0</span>.</li>
+          <li>Ganzrationale Funktionen <b>ungeraden</b> Grades sind als <span class="f">ℝ → ℝ</span> immer surjektiv: Sie laufen von −∞ nach +∞ ohne Sprünge.</li>
+          <li>Ganzrationale Funktionen <b>geraden</b> Grades sind als <span class="f">ℝ → ℝ</span> weder injektiv noch surjektiv.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BLÜTEN ================= -->
+  <section id="blueten">
+    <h2>Knobel-Blüten</h2>
+    <p class="sub">Jede Blüte hat ein Thema und vier Blätter, von leicht (oben) im Uhrzeigersinn bis knifflig (links). Klicke ein Blatt an. Erst knobeln, dann Tipp, dann Lösungsvorschlag. Erledigte Blätter färben sich ein.</p>
+    <div id="bluetenListe"></div>
+  </section>
+
+  <footer>
+    <span>Knobelkiste · Injektiv, surjektiv, bijektiv</span>
+    <button type="button" class="btn" id="resetProgress">Fortschritt zurücksetzen</button>
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   AUFGABEN-DATEN – hier neue Blüten ergänzen
+   ===================================================================== */
+const BLUETEN = [
+  {
+    id: 'A', titel: 'Übersetzen', thema: 'Zwischen Jäger-Hase-Sprache und Quantoren hin und her',
+    blaetter: [
+      {
+        text: 'Übersetze in Jäger-Hase-Sprache: <span class="f">∃ y ∈ B ∀ x ∈ A : f(x) ≠ y</span>. Welche Eigenschaft fehlt f dann?',
+        tipp: 'Lies streng von links nach rechts: „Es gibt einen Hasen, sodass für alle Jäger gilt: …“',
+        loesung: 'Es gibt einen Hasen, den kein Jäger trifft. Also ist f <b>nicht surjektiv</b>.'
+      },
+      {
+        text: 'Schreibe formal mit Quantoren: „Es gibt zwei verschiedene Jäger, die denselben Hasen treffen.“',
+        tipp: 'Du brauchst einen Existenzquantor für zwei Jäger und ein „und“ (∧) zwischen zwei Bedingungen.',
+        loesung: '<span class="f">∃ x₁, x₂ ∈ A : x₁ ≠ x₂ ∧ f(x₁) = f(x₂)</span>. Das ist genau die Aussage „f ist nicht injektiv“.'
+      },
+      {
+        text: 'Was bedeutet <span class="f">∃ x ∈ A ∀ y ∈ B : f(x) = y</span>? Für welche Mengen B kann diese Aussage überhaupt wahr sein?',
+        tipp: 'Hier wird zuerst ein Jäger festgelegt, danach kommen alle Hasen. Wie viele Hasen trifft ein einzelner Jäger?',
+        loesung: 'Ein einziger Jäger trifft alle Hasen. Weil jeder Jäger genau einen Hasen trifft, geht das nur, wenn B <b>genau ein Element</b> hat. Vergleiche mit „∀ y ∃ x“ (Surjektivität): Die Reihenfolge der Quantoren ist entscheidend!'
+      },
+      {
+        text: 'Verneine die Aussage „f ist bijektiv“ formal.',
+        tipp: 'Zerlege „genau ein“ in „mindestens ein“ und „höchstens ein“. Beim Verneinen wird aus „und“ ein „oder“.',
+        loesung: '<span class="f">∃ y ∈ B : (∀ x ∈ A : f(x) ≠ y) ∨ (∃ x₁, x₂ ∈ A : x₁ ≠ x₂ ∧ f(x₁) = f(x₂) = y)</span>.<br>In Worten: Es gibt einen Hasen, der gar nicht oder mehrfach getroffen wird.'
+      }
+    ]
+  },
+  {
+    id: 'B', titel: 'Die Schar fₐ(x) = x³ + a·x', thema: 'Für welche a ist die Jagd auf ℝ fair?',
+    blaetter: [
+      {
+        text: 'Zeige, dass <span class="f">f₁(x) = x³ + x</span> injektiv ist.',
+        tipp: 'Streng monotone Funktionen sind injektiv. Was verrät dir <span class="f">f₁′</span>?',
+        loesung: '<span class="f">f₁′(x) = 3x² + 1 &gt; 0</span>, also ist f₁ streng monoton steigend und damit injektiv.<br>Ohne Ableitung: Aus <span class="f">x₁³ + x₁ = x₂³ + x₂</span> folgt <span class="f">(x₁ − x₂)(x₁² + x₁x₂ + x₂² + 1) = 0</span>, und der zweite Faktor ist immer positiv.'
+      },
+      {
+        text: 'Zeige, dass <span class="f">f₋₃(x) = x³ − 3x</span> nicht injektiv ist, indem du zwei verschiedene Stellen mit gleichem Funktionswert angibst.',
+        tipp: 'Klammere x aus und suche die Nullstellen.',
+        loesung: '<span class="f">x³ − 3x = x(x² − 3)</span>, also <span class="f">f(0) = 0 = f(√3)</span>. Zwei Jäger, ein Hase.'
+      },
+      {
+        text: 'Bestimme alle a, für die fₐ injektiv ist. Achtung beim Grenzfall!',
+        tipp: 'Untersuche, wann <span class="f">fₐ′(x) = 3x² + a</span> Nullstellen mit Vorzeichenwechsel hat. Der Fall <span class="f">a = 0</span> braucht ein eigenes Argument.',
+        loesung: 'fₐ ist genau für <b>a ≥ 0</b> injektiv.<br>a &gt; 0: <span class="f">fₐ′ &gt; 0</span>.<br>a = 0: <span class="f">x³</span> ist streng monoton, obwohl <span class="f">f′(0) = 0</span>.<br>a &lt; 0: fₐ′ hat zwei Nullstellen mit Vorzeichenwechsel, also Hoch- und Tiefpunkt. Außerdem <span class="f">fₐ(0) = fₐ(√(−a)) = 0</span>.'
+      },
+      {
+        text: 'Für <span class="f">a &lt; 0</span> ist fₐ nicht injektiv. Bestimme die kleinste Zahl c, sodass fₐ auf <span class="f">[c; ∞)</span> injektiv ist, und wähle die Zielmenge so, dass eine Bijektion entsteht.',
+        tipp: 'Rechts vom Tiefpunkt steigt fₐ nur noch. Wo liegt der Tiefpunkt, und welcher Funktionswert gehört dazu?',
+        loesung: '<span class="f">c = √(−a/3)</span> (Tiefpunktstelle). Für jedes kleinere c läge ein Stück des fallenden Bereichs im Intervall.<br>Mit <span class="f">fₐ(c) = (2a/3)·√(−a/3)</span> ist <span class="f">fₐ: [c; ∞) → [(2a/3)·√(−a/3); ∞)</span> bijektiv.<br>Probe mit a = −3: c = 1, f(1) = −2.'
+      }
+    ]
+  },
+  {
+    id: 'C', titel: 'Jagd mit endlich vielen Jägern', thema: 'Zählen, wie viele Jagden es gibt',
+    blaetter: [
+      {
+        text: '<span class="f">A = {1, 2, 3}</span>, <span class="f">B = {1, 2, 3, 4}</span>. Wie viele Funktionen A → B gibt es? Wie viele davon sind injektiv, wie viele surjektiv?',
+        tipp: 'Jeder Jäger wählt unabhängig einen Hasen. Bei „injektiv“ darf jeder weitere Jäger nur noch unbenutzte Hasen nehmen.',
+        loesung: '<span class="f">4³ = 64</span> Funktionen, <span class="f">4 · 3 · 2 = 24</span> injektive, <b>0</b> surjektive (3 Jäger können 4 Hasen nicht alle treffen).'
+      },
+      {
+        text: 'Verallgemeinere: Wie viele injektive Funktionen gibt es von einer k-elementigen in eine n-elementige Menge (k ≤ n)?',
+        tipp: 'Der erste Jäger hat n Möglichkeiten, der zweite n − 1, …',
+        loesung: '<span class="f">n · (n − 1) · … · (n − k + 1) = n! / (n − k)!</span>'
+      },
+      {
+        text: 'Wie viele surjektive Funktionen gibt es von <span class="f">{1, 2, 3, 4}</span> nach <span class="f">{1, 2, 3}</span>?',
+        tipp: 'Zähle alle Funktionen und ziehe die ab, die mindestens einen Hasen verschonen. Vorsicht: Manche verschonen zwei Hasen und würden doppelt abgezogen.',
+        loesung: 'Alle: <span class="f">3⁴ = 81</span>. Einen bestimmten Hasen verschonen: <span class="f">2⁴ = 16</span>, für 3 Hasen also 48. Die 3 konstanten Funktionen verschonen zwei Hasen und wurden doppelt abgezogen.<br>Ergebnis: <span class="f">81 − 48 + 3 = 36</span>.'
+      },
+      {
+        text: 'Beweise: Haben A und B gleich viele (endlich viele) Elemente, dann ist jede injektive Funktion A → B automatisch surjektiv und umgekehrt.',
+        tipp: 'Zähle die getroffenen Hasen. Stichwort: Schubfachprinzip.',
+        loesung: 'Sei <span class="f">|A| = |B| = n</span>. Ist f injektiv, treffen n Jäger n verschiedene Hasen, das sind alle. Ist f surjektiv und träfen zwei Jäger denselben Hasen, wären höchstens n − 1 Hasen getroffen: Widerspruch.'
+      }
+    ]
+  },
+  {
+    id: 'D', titel: 'Verkettung: erst f, dann g', thema: 'f: A → B, g: B → C und (g∘f)(x) = g(f(x))',
+    blaetter: [
+      {
+        text: 'Zeige: Sind f und g injektiv, dann ist g∘f injektiv.',
+        tipp: 'Starte mit <span class="f">g(f(x₁)) = g(f(x₂))</span> und „schäle“ erst g, dann f ab.',
+        loesung: 'Aus <span class="f">g(f(x₁)) = g(f(x₂))</span> folgt <span class="f">f(x₁) = f(x₂)</span>, weil g injektiv ist, und daraus <span class="f">x₁ = x₂</span>, weil f injektiv ist.'
+      },
+      {
+        text: 'Zeige: Sind f und g surjektiv, dann ist g∘f surjektiv.',
+        tipp: 'Starte bei einem beliebigen <span class="f">z ∈ C</span> und gehe rückwärts: erst über g, dann über f.',
+        loesung: 'Zu z ∈ C gibt es y ∈ B mit <span class="f">g(y) = z</span>, und dazu x ∈ A mit <span class="f">f(x) = y</span>. Dann ist <span class="f">g(f(x)) = z</span>.'
+      },
+      {
+        text: 'Zeige: Ist g∘f injektiv, dann ist f injektiv.',
+        tipp: 'Starte mit <span class="f">f(x₁) = f(x₂)</span> und wende g auf beide Seiten an.',
+        loesung: 'Aus <span class="f">f(x₁) = f(x₂)</span> folgt <span class="f">g(f(x₁)) = g(f(x₂))</span>, und weil g∘f injektiv ist, gilt <span class="f">x₁ = x₂</span>.'
+      },
+      {
+        text: 'Finde ein Beispiel, in dem g∘f bijektiv ist, obwohl f nicht surjektiv und g nicht injektiv ist.',
+        tipp: 'Kleine Mengen genügen. Probiere A und C mit nur einem Element.',
+        loesung: '<span class="f">A = {1}</span>, <span class="f">B = {1, 2}</span>, <span class="f">C = {1}</span>, <span class="f">f(1) = 1</span>, <span class="f">g(1) = g(2) = 1</span>. Dann ist g∘f: {1} → {1} bijektiv, aber f trifft 2 nicht und g trifft 1 doppelt.<br>Allgemein gilt: g∘f surjektiv ⇒ g surjektiv.'
+      }
+    ]
+  },
+  {
+    id: '★', titel: 'Hilberts Hotel', thema: 'Unendlich viele Jäger – jetzt wird es seltsam', stern: true,
+    blaetter: [
+      {
+        text: 'Zeige mit <span class="f">ℕ = {0, 1, 2, …}</span>, dass Blatt C4 für unendliche Mengen falsch ist: Finde eine Funktion ℕ → ℕ, die injektiv, aber nicht surjektiv ist, und eine, die surjektiv, aber nicht injektiv ist.',
+        tipp: 'Hilberts Hotel: Alle Gäste ziehen ein Zimmer weiter. Für die zweite Funktion: Denke ans Halbieren.',
+        loesung: '<span class="f">n ↦ n + 1</span> ist injektiv, trifft aber 0 nicht.<br><span class="f">n ↦ ⌊n/2⌋</span> (abrunden) ist surjektiv, aber 0 und 1 treffen beide die 0.'
+      },
+      {
+        text: 'Finde eine Bijektion <span class="f">ℕ → ℤ</span>. Es gibt also „gleich viele“ natürliche wie ganze Zahlen!',
+        tipp: 'Zähle abwechselnd: 0, 1, −1, 2, −2, 3, …',
+        loesung: '<span class="f">f(n) = (n + 1)/2</span> für ungerades n und <span class="f">f(n) = −n/2</span> für gerades n.'
+      },
+      {
+        text: 'Finde eine Bijektion vom abgeschlossenen Intervall <span class="f">[0; 1]</span> auf das offene Intervall <span class="f">(0; 1)</span>.',
+        tipp: 'Die Zahlen 1/2, 1/3, 1/4, … können für 0 und 1 „Platz machen“, wie die Gäste in Hilberts Hotel. Alle anderen Zahlen bleiben, wo sie sind.',
+        loesung: '<span class="f">h(0) = 1/2</span>, <span class="f">h(1) = 1/3</span>, <span class="f">h(1/n) = 1/(n + 2)</span> für n ≥ 2, und <span class="f">h(x) = x</span> sonst. Jeder Bruch 1/n rückt zwei Zimmer weiter, so werden 1/2 und 1/3 frei.'
+      },
+      {
+        text: '<b>Cantor:</b> Sei P(A) die Menge aller Teilmengen von A. Zeige, dass es keine surjektive Funktion <span class="f">f: A → P(A)</span> gibt.',
+        tipp: 'Betrachte <span class="f">M = { x ∈ A : x ∉ f(x) }</span> und frage, welcher Jäger M trifft. Kennst du das Barbier-Paradoxon?',
+        loesung: 'Angenommen, f ist surjektiv. Dann gibt es m mit <span class="f">f(m) = M</span>.<br>Ist m ∈ M, dann gilt nach Definition m ∉ f(m) = M.<br>Ist m ∉ M, dann gilt m ∈ f(m) = M.<br>Beides ist widersprüchlich, also gibt es so ein f nicht.'
+      }
+    ]
+  }
+];
+
+/* =====================================================================
+   FORTSCHRITT (localStorage, defensiv)
+   ===================================================================== */
+const STORAGE_KEY = 'knobelkiste-injektiv-surjektiv-v1';
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); } catch (e) { done = new Set(); }
+function saveDone() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...done])); } catch (e) { /* ignorieren */ } }
+
+/* =====================================================================
+   BLÜTEN RENDERN
+   ===================================================================== */
+const LEVELS = [
+  { name: 'Blatt 1 · leicht', color: 'var(--l1)' },
+  { name: 'Blatt 2 · mittel', color: 'var(--l2)' },
+  { name: 'Blatt 3 · knifflig', color: 'var(--l3)' },
+  { name: 'Blatt 4 · Profi', color: 'var(--l4)' }
+];
+const PETAL_POS = [ { a: 0 }, { a: 90 }, { a: 180 }, { a: 270 } ]; // oben, rechts, unten, links (im Uhrzeigersinn)
+
+function flowerSVG(b) {
+  let s = '<svg viewBox="0 0 220 220" role="group" aria-label="Blüte ' + b.titel + '">';
+  b.blaetter.forEach((_, i) => {
+    const ang = PETAL_POS[i].a;
+    const rad = (ang - 90) * Math.PI / 180;
+    const cx = 110 + Math.cos(rad) * 54, cy = 110 + Math.sin(rad) * 54;
+    const col = b.stern ? 'var(--star)' : LEVELS[i].color;
+    const isDone = done.has(b.id + i);
+    s += '<g class="petal" tabindex="0" role="button" aria-label="' + LEVELS[i].name + '" data-b="' + b.id + '" data-i="' + i + '">'
+       + '<ellipse cx="' + cx + '" cy="' + cy + '" rx="30" ry="44" transform="rotate(' + ang + ' ' + cx + ' ' + cy + ')"'
+       + ' fill="' + col + '" fill-opacity="' + (isDone ? 0.9 : 0.18) + '" stroke="' + col + '" stroke-width="2"/>'
+       + '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + (isDone ? '#fff' : 'currentColor') + '">' + (isDone ? '✓' : (i + 1)) + '</text>'
+       + '</g>';
+  });
+  s += '<circle cx="110" cy="110" r="26" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>'
+     + '<text x="110" y="118" text-anchor="middle" font-size="22" font-weight="700" font-family="Georgia, serif" fill="currentColor">' + b.id + '</text>';
+  s += '</svg>';
+  return s;
+}
+
+function panelHTML(b, i) {
+  if (i === null) return '<p class="hint-empty">Wähle links ein Blatt aus.</p>';
+  const bl = b.blaetter[i];
+  const col = b.stern ? 'var(--star)' : LEVELS[i].color;
+  const label = b.stern ? 'Stern ' + (i + 1) : LEVELS[i].name;
+  const checked = done.has(b.id + i) ? 'checked' : '';
+  return '<span class="level" style="background:' + col + '">' + label + '</span>'
+    + '<p class="task">' + bl.text + '</p>'
+    + '<details class="tipp"><summary>Tipp</summary><div class="inner">' + bl.tipp + '</div></details>'
+    + '<details class="loesung"><summary>Lösungsvorschlag zum Selbst-Checken</summary><div class="inner">' + bl.loesung + '</div></details>'
+    + '<label class="done-row"><input type="checkbox" data-done="' + b.id + i + '" ' + checked + '> Erledigt</label>';
+}
+
+const selected = {}; // Blüten-ID -> gewähltes Blatt
+function renderBluete(b) {
+  const el = document.getElementById('bluete-' + b.id);
+  const n = b.blaetter.filter((_, i) => done.has(b.id + i)).length;
+  el.querySelector('.flower').innerHTML = flowerSVG(b);
+  el.querySelector('.progress').textContent = n + ' von ' + b.blaetter.length + ' erledigt';
+  el.querySelector('.panel').innerHTML = panelHTML(b, selected[b.id] ?? null);
+  el.querySelectorAll('.petal').forEach(p => {
+    const i = Number(p.dataset.i);
+    if (selected[b.id] === i) p.querySelector('ellipse').setAttribute('stroke-width', '4');
+    const pick = () => { selected[b.id] = i; renderBluete(b); };
+    p.addEventListener('click', pick);
+    p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+  const cb = el.querySelector('[data-done]');
+  if (cb) cb.addEventListener('change', () => {
+    if (cb.checked) done.add(cb.dataset.done); else done.delete(cb.dataset.done);
+    saveDone(); renderBluete(b);
+  });
+}
+
+const liste = document.getElementById('bluetenListe');
+BLUETEN.forEach(b => {
+  selected[b.id] = 0;
+  const card = document.createElement('div');
+  card.className = 'card bluete';
+  card.id = 'bluete-' + b.id;
+  card.innerHTML = '<div class="flower"></div><div>'
+    + '<div class="bluete-head"><h3>' + (b.stern ? '★ ' : 'Blüte ' + b.id + ': ') + b.titel + '</h3><span class="progress"></span></div>'
+    + '<p class="muted small" style="margin:0 0 10px">' + b.thema + '</p>'
+    + '<div class="panel"></div></div>';
+  liste.appendChild(card);
+  renderBluete(b);
+});
+
+document.getElementById('resetProgress').addEventListener('click', () => {
+  done = new Set(); saveDone(); BLUETEN.forEach(renderBluete);
+});
+
+/* =====================================================================
+   JAGD-LABOR
+   ===================================================================== */
+const lab = { nJ: 3, nH: 3, shots: [null, null, null], sel: null };
+const svgNS = 'http://www.w3.org/2000/svg';
+
+function rowY(i, n, rows) { const off = (rows - n) * 22; return 60 + off + i * 44; }
+
+function drawLab() {
+  const rows = Math.max(lab.nJ, lab.nH);
+  const H = 60 + rows * 44;
+  const svg = document.getElementById('labSvg');
+  svg.setAttribute('viewBox', '0 0 360 ' + H);
+  const hits = Array(lab.nH).fill(0);
+  lab.shots.forEach(s => { if (s !== null) hits[s]++; });
+  const css = getComputedStyle(document.documentElement);
+  const c = k => css.getPropertyValue(k).trim();
+  let s = '<defs><marker id="lab-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + c('--muted') + '"/></marker></defs>';
+  s += '<text x="70" y="28" text-anchor="middle" font-size="13" fill="' + c('--muted') + '">Jäger (A)</text>';
+  s += '<text x="290" y="28" text-anchor="middle" font-size="13" fill="' + c('--muted') + '">Hasen (B)</text>';
+  lab.shots.forEach((h, j) => {
+    if (h === null) return;
+    const y1 = rowY(j, lab.nJ, rows), y2 = rowY(h, lab.nH, rows);
+    s += '<line x1="86" y1="' + y1 + '" x2="270" y2="' + y2 + '" stroke="' + c('--muted') + '" stroke-width="1.6" marker-end="url(#lab-arrow)"/>';
+  });
+  for (let j = 0; j < lab.nJ; j++) {
+    const y = rowY(j, lab.nJ, rows), isSel = lab.sel === j;
+    s += '<g class="node" data-j="' + j + '"><circle cx="70" cy="' + y + '" r="14" fill="' + (isSel ? c('--accent-soft') : c('--paper')) + '" stroke="' + (isSel ? c('--accent') : c('--muted')) + '" stroke-width="' + (isSel ? 3 : 1.6) + '"/>'
+       + '<text x="70" y="' + (y + 4.5) + '" text-anchor="middle" font-size="12" font-weight="600" fill="' + c('--ink') + '">J' + (j + 1) + '</text></g>';
+  }
+  for (let h = 0; h < lab.nH; h++) {
+    const y = rowY(h, lab.nH, rows), k = hits[h];
+    const stroke = k === 0 ? c('--muted') : (k === 1 ? c('--accent') : c('--warn'));
+    const fill = k === 0 ? 'none' : (k === 1 ? c('--accent-soft') : c('--warn-soft'));
+    s += '<g class="node" data-h="' + h + '"><rect x="276" y="' + (y - 14) + '" width="28" height="28" rx="6" fill="' + (fill === 'none' ? c('--paper') : fill) + '" stroke="' + stroke + '" stroke-width="2"' + (k === 0 ? ' stroke-dasharray="4 3"' : '') + '/>'
+       + '<text x="290" y="' + (y + 4.5) + '" text-anchor="middle" font-size="12" font-weight="600" fill="' + c('--ink') + '">H' + (h + 1) + '</text>'
+       + (k > 1 ? '<text x="314" y="' + (y + 4.5) + '" font-size="12" font-weight="700" fill="' + c('--warn') + '">×' + k + '</text>' : '')
+       + '</g>';
+  }
+  svg.innerHTML = s;
+  svg.querySelectorAll('[data-j]').forEach(g => g.addEventListener('click', () => {
+    const j = Number(g.dataset.j); lab.sel = lab.sel === j ? null : j; drawLab();
+  }));
+  svg.querySelectorAll('[data-h]').forEach(g => g.addEventListener('click', () => {
+    if (lab.sel === null) { setMsg('Wähle zuerst einen Jäger aus, dann den Hasen.'); return; }
+    lab.shots[lab.sel] = Number(g.dataset.h);
+    const next = lab.shots.findIndex(x => x === null);
+    lab.sel = next === -1 ? null : next;
+    drawLab();
+  }));
+  evaluate(hits);
+}
+
+function setPill(id, val) {
+  const p = document.getElementById(id);
+  p.classList.remove('yes', 'no');
+  if (val === null) { p.lastElementChild.textContent = '–'; return; }
+  p.classList.add(val ? 'yes' : 'no');
+  p.lastElementChild.textContent = val ? '✓' : '✗';
+}
+function setMsg(t) { document.getElementById('labMsg').innerHTML = t; }
+
+function evaluate(hits) {
+  const missing = lab.shots.map((s, j) => s === null ? 'J' + (j + 1) : null).filter(Boolean);
+  if (missing.length) {
+    setPill('pFunc', false); setPill('pInj', null); setPill('pSurj', null); setPill('pBij', null);
+    setMsg('Noch keine Funktion: ' + missing.join(', ') + (missing.length === 1 ? ' hat' : ' haben') + ' noch nicht geschossen.' + (lab.sel !== null ? ' <span class="muted">Gerade gewählt: J' + (lab.sel + 1) + '.</span>' : ''));
+    return;
+  }
+  const doppelt = hits.map((k, h) => k > 1 ? 'H' + (h + 1) : null).filter(Boolean);
+  const frei = hits.map((k, h) => k === 0 ? 'H' + (h + 1) : null).filter(Boolean);
+  const inj = doppelt.length === 0, surj = frei.length === 0;
+  setPill('pFunc', true); setPill('pInj', inj); setPill('pSurj', surj); setPill('pBij', inj && surj);
+  const teile = [];
+  if (!inj) teile.push('Doppelt getroffen: <b>' + doppelt.join(', ') + '</b> → nicht injektiv.');
+  if (!surj) teile.push('Verschont: <b>' + frei.join(', ') + '</b> → nicht surjektiv.');
+  if (inj && surj) teile.push('Jeder Hase genau ein Treffer. Die Jagd ist <b>umkehrbar</b>: Jeder Hase kennt „seinen“ Jäger.');
+  setMsg(teile.join('<br>'));
+}
+
+function resize(nJ, nH) {
+  lab.nJ = Math.min(6, Math.max(1, nJ));
+  lab.nH = Math.min(6, Math.max(1, nH));
+  lab.shots = Array.from({ length: lab.nJ }, (_, j) => (lab.shots[j] ?? null) !== null && lab.shots[j] < lab.nH ? lab.shots[j] : null);
+  lab.sel = null;
+  document.getElementById('nJ').textContent = lab.nJ;
+  document.getElementById('nH').textContent = lab.nH;
+  drawLab();
+}
+document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+  const s = b.dataset.step;
+  resize(lab.nJ + (s === 'j+' ? 1 : s === 'j-' ? -1 : 0), lab.nH + (s === 'h+' ? 1 : s === 'h-' ? -1 : 0));
+}));
+document.getElementById('labRandom').addEventListener('click', () => {
+  lab.shots = lab.shots.map(() => Math.floor(Math.random() * lab.nH)); lab.sel = null; drawLab();
+});
+document.getElementById('labReset').addEventListener('click', () => {
+  lab.shots = lab.shots.map(() => null); lab.sel = 0; drawLab();
+});
+if (window.matchMedia) {
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawLab); } catch (e) {}
+}
+lab.sel = 0;
+drawLab();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematik-LK Knobeleien</title>
+<style>
+  :root { --bg: #faf7f2; --paper: #ffffff; --ink: #1f2430; --muted: #5d6474; --line: #e4ddd2; --accent: #2f6fdb;
+          --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181d; --paper: #1f2229; --ink: #eceef2; --muted: #a3a9b6; --line: #343843; --accent: #7aa7ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 16px; }
+  .kicker { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-family: var(--serif); font-size: clamp(30px, 6vw, 42px); line-height: 1.1; margin: 8px 0 10px; }
+  p.sub { color: var(--muted); margin: 0 0 32px; }
+  a.card { display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin-bottom: 16px; color: inherit; text-decoration: none; }
+  a.card:hover { border-color: var(--accent); }
+  a.card strong { display: block; font-family: var(--serif); font-size: 1.25rem; color: var(--accent); margin-bottom: 4px; }
+  a.card span { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Mathematik · Leistungskurs</div>
+  <h1>Knobeleien und Weiterführendes</h1>
+  <p class="sub">Zum Weiterdenken, Ausprobieren und Vertiefen</p>
+
+  <a class="card" href="knobelkiste-injektiv-surjektiv.html">
+    <strong>Wer trifft wen? Injektiv, surjektiv, bijektiv</strong>
+    <span>Jagd-Labor, Quantoren und Knobel-Blüten von leicht bis Hilberts Hotel</span>
+  </a>
+</main>
+</body>
+</html>
