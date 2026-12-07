@@ -7,6 +7,7 @@ Interaktive Knobelseiten zum Weiterdenken im Mathematik-Leistungskurs.
 | Thema | Datei |
 |---|---|
 | Wer trifft wen? Injektiv, surjektiv, bijektiv | `knobelkiste-injektiv-surjektiv.html` |
+| Wurzeln mit dem Lineal – Tangente und Taylor-Polynom | `snack-wurzel-tangente-taylor.html` |
 
 Die Seiten laufen komplett im Browser, ohne Anmeldung. Es werden keine Daten übertragen;
 der Fortschritt wird nur lokal im Browser des jeweiligen Geräts gespeichert.

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe-Snack · Wurzeln mit dem Lineal</title>
+<!--
+  MATHE-SNACK (Knobelkiste) – kleines, abhängigkeitsfreies Applet.
+  Thema: lineare Approximation von √x und der Schritt zum Taylor-Polynom.
+  Bezug: Schulbuchaufgabe "Lineare Approximation" (√3, √5 über die Tangente bei x₀ = 4).
+  Ableitungen von √x allgemein: f⁽ᵏ⁾(x) = (1/2)(1/2 − 1)…(1/2 − k + 1) · x^(1/2 − k)  → Funktion deriv() unten.
+-->
+<style>
+  :root {
+    --bg: #faf7f2; --paper: #fff; --ink: #1f2430; --muted: #5d6474; --line: #e4ddd2; --grid: #efe9df;
+    --accent: #2f6fdb; --accent-soft: #e6eefc; --approx: #e07a2f; --approx-soft: #fcebdc;
+    --good: #2e9d63; --good-soft: #e1f4ea; --warn: #c94f4f;
+    --radius: 14px; --shadow: 0 1px 2px rgba(31,36,48,.06), 0 6px 20px rgba(31,36,48,.06);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181d; --paper: #1f2229; --ink: #eceef2; --muted: #a3a9b6; --line: #343843; --grid: #2a2d35;
+      --accent: #7aa7ff; --accent-soft: #24324d; --approx: #f2a066; --approx-soft: #3d2c20; --good: #5cc98c; --good-soft: #1f3529; --warn: #ef8585; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 64px; }
+  .kicker { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-family: var(--serif); font-size: clamp(28px, 4.5vw, 40px); line-height: 1.15; margin: 6px 0 8px; }
+  h1 em { color: var(--approx); }
+  .lead { color: var(--muted); margin: 0 0 24px; max-width: 680px; }
+  h2 { font-family: var(--serif); font-size: 24px; margin: 36px 0 12px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; }
+  .f { font-family: Cambria, "Times New Roman", var(--serif); white-space: nowrap; }
+  .app { display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 820px) { .app { grid-template-columns: 1fr; } }
+  svg { width: 100%; height: auto; display: block; }
+  .ctrl { margin-bottom: 14px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 600; font-size: 15px; }
+  .ctrl label span.val { font-family: Cambria, "Times New Roman", var(--serif); font-weight: 400; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .chip { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .read { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 6px; }
+  .read td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  .read td:last-child { text-align: right; font-family: Cambria, "Times New Roman", var(--serif); font-size: 16px; }
+  .terms { font-size: 14px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+  .terms .f { color: var(--ink); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .formel { font-family: Cambria, "Times New Roman", var(--serif); font-size: 17px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; overflow-x: auto; margin: 10px 0; }
+  .formel math { font-size: 19px; margin: 6px 0; }
+  details { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); margin: 10px 0 0; }
+  summary { cursor: pointer; padding: 8px 14px; font-weight: 600; font-size: 15px; color: var(--good); }
+  details .inner { padding: 0 14px 12px; font-size: 15px; }
+  ol.snacks { padding-left: 22px; margin: 0; }
+  ol.snacks > li { margin-bottom: 18px; }
+  .try { font-size: 13px; }
+  .sub3 { font-family: var(--serif); font-size: 19px; margin: 22px 0 8px; }
+  ol.steps { padding-left: 22px; margin: 0 0 10px; }
+  ol.steps li { margin-bottom: 6px; }
+  details.erkl { margin-top: 18px; }
+  details.erkl summary { color: var(--accent); }
+  details.erkl .inner p { margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Mathe-Snack · Knobelkiste</div>
+  <h1>Wurzeln mit dem Lineal – <em>und was nach der Tangente kommt</em></h1>
+  <p class="lead">Filip schätzt <span class="f">√5 ≈ 2,25</span> mit der Tangente an <span class="f">√x</span> bei <span class="f">x₀ = 4</span>. Hier kannst du ausprobieren, wie gut das klappt und wie man die Tangente Schritt für Schritt zu einer immer besseren Näherung ausbaut.</p>
+
+  <div class="card app">
+    <div>
+      <svg id="plot" viewBox="0 0 640 360" role="img" aria-label="Graph von √x mit Näherungspolynom"></svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>f(x) = √x</span>
+        <span><i style="background:var(--approx)"></i>Näherung Pₙ (n = 1: Tangente)</span>
+        <span><i style="background:var(--muted)"></i>Steigungsdreieck (nur bei n = 1)</span>
+      </div>
+    </div>
+    <div>
+      <div class="ctrl">
+        <label>Entwicklungsstelle x₀ <span class="val" id="vx0"></span></label>
+        <input type="range" id="x0" min="0.5" max="11" step="0.25" value="4">
+        <div class="chips"><button class="chip" data-x0="1">x₀ = 1</button><button class="chip" data-x0="4">x₀ = 4</button><button class="chip" data-x0="9">x₀ = 9</button></div>
+      </div>
+      <div class="ctrl">
+        <label>Gesuchte Stelle x <span class="val" id="vx"></span></label>
+        <input type="range" id="x" min="0.25" max="12" step="0.25" value="5">
+        <div class="chips"><button class="chip" data-x="3">√3</button><button class="chip" data-x="5">√5</button><button class="chip" data-x="7">√7</button><button class="chip" data-x="11">√11</button></div>
+      </div>
+      <div class="ctrl">
+        <label>Ordnung n</label>
+        <div class="chips" id="orders"></div>
+      </div>
+      <table class="read">
+        <tr><td>exakt <span class="f" id="lblTrue"></span></td><td id="rTrue"></td></tr>
+        <tr><td>Näherung <span class="f" id="lblP"></span></td><td id="rP" style="color:var(--approx)"></td></tr>
+        <tr><td>Fehler</td><td id="rErr"></td></tr>
+      </table>
+      <div class="terms" id="terms"></div>
+    </div>
+  </div>
+
+  <h2>Die Idee: Taylor-Polynome</h2>
+  <div class="card">
+    <p style="margin-top:0">Die Tangente stimmt mit f bei x₀ im <b>Funktionswert</b> und in der <b>Steigung</b> überein. Das Taylor-Polynom n-ter Ordnung stimmt zusätzlich in der <b>Krümmung</b> (2. Ableitung) und in allen weiteren Ableitungen bis zur n-ten überein:</p>
+    <div class="formel"><math display="block"><msub><mi>P</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>+</mo><mi>f</mi><mo lspace="0" rspace="0">′</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>·</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>+</mo><mfrac><mrow><mi>f</mi><mo lspace="0" rspace="0">″</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn><mo>!</mo></mrow></mfrac><mo>·</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mo>…</mo><mo>+</mo><mfrac><mrow><msup><mi>f</mi><mrow><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mrow><mi>n</mi><mo>!</mo></mrow></mfrac><mo>·</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mi>n</mi></msup></math><math display="block"><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><mfrac><mrow><msup><mi>f</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac><mo>·</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mi>k</mi></msup></math></div>
+    <p>Für <span class="f">n = 1</span> ist das genau Filips Rechnung: <span class="f">√5 ≈ f(4) + f′(4)·1 = 2 + ¼</span>.</p>
+
+    <h3 class="sub3">Beispiel: Taylor-Polynom 2. Grades für √x bei x₀ = 4</h3>
+    <ol class="steps">
+      <li><b>Ableiten:</b> <span class="f">f(x) = √x</span>, &nbsp;<span class="f">f′(x) = 1/(2√x)</span>, &nbsp;<span class="f">f″(x) = −1/(4x√x)</span></li>
+      <li><b>Bei x₀ = 4 einsetzen:</b> <span class="f">f(4) = 2</span>, &nbsp;<span class="f">f′(4) = 1/4</span>, &nbsp;<span class="f">f″(4) = −1/32</span></li>
+      <li><b>In die Formel einsetzen:</b>
+        <div class="formel"><math display="block"><msub><mi>P</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>4</mn></mrow></mfrac><mo>·</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn><mo>!</mo></mrow></mfrac><mo>·</mo><mrow><mo>(</mo><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>32</mn></mrow></mfrac><mo>)</mo></mrow><mo>·</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>2</mn><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>4</mn></mrow></mfrac><mo>·</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>64</mn></mrow></mfrac><mo>·</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math></div></li>
+      <li><b>Anwenden:</b> <span class="f">P₂(5) = 2 + 1/4 − 1/64 = 2,234375</span> (exakt <span class="f">√5 ≈ 2,236068</span>) und <span class="f">P₂(3) = 2 − 1/4 − 1/64 = 1,734375</span> (exakt <span class="f">√3 ≈ 1,732051</span>). Beide sind deutlich genauer als Filips 2,25 und 1,75.</li>
+      <li><b>Probe:</b> <span class="f">P₂″(x) = 2 · (−1/64) = −1/32 = f″(4)</span>. Die Parabel hat bei 4 also wirklich dieselbe Krümmung wie √x.</li>
+    </ol>
+    <p class="try muted" style="margin-top:0">Im Applet: x₀ = 4 und n = 2 wählen. Die orange Kurve ist dann genau diese Parabel.</p>
+
+    <details class="erkl">
+      <summary>Was ist eine Fakultät – und warum steht sie in der Formel?</summary>
+      <div class="inner">
+        <p><b>Fakultät:</b> <span class="f">n!</span> (gelesen „n Fakultät“) ist das Produkt aller natürlichen Zahlen von 1 bis n: <span class="f">n! = 1 · 2 · 3 · … · n</span>.<br>
+        Beispiele: <span class="f">2! = 2</span>, &nbsp;<span class="f">3! = 6</span>, &nbsp;<span class="f">4! = 24</span>, &nbsp;<span class="f">5! = 120</span>. Außerdem vereinbart man <span class="f">0! = 1</span> und <span class="f">1! = 1</span>.</p>
+        <p><b>Wo sie herkommt:</b> Leite <span class="f">(x − x₀)³</span> dreimal ab. Bei jedem Ableiten wandert der Exponent als Faktor nach vorne:</p>
+        <div class="formel"><math display="block"><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mn>3</mn></msup><mo>→</mo><mn>3</mn><mo>·</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>→</mo><mn>3</mn><mo>·</mo><mn>2</mn><mo>·</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>→</mo><mn>3</mn><mo>·</mo><mn>2</mn><mo>·</mo><mn>1</mn><mo>=</mo><mn>3</mn><mo>!</mo></math></div>
+        <p>Allgemein liefert die k-te Ableitung von <span class="f">(x − x₀)ᵏ</span> die Konstante <span class="f">k!</span>.</p>
+        <p><b>Warum sie im Nenner steht:</b> Man macht für das Polynom den Ansatz</p>
+        <div class="formel"><math display="block"><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><msub><mi>a</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msub><mi>a</mi><mn>3</mn></msub><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mn>3</mn></msup><mo>+</mo><mo>…</mo></math></div>
+        <p>und leitet k-mal ab. Bei <span class="f">x = x₀</span> fallen alle Summanden weg, außer dem mit <span class="f">aₖ</span>: Die niedrigeren Potenzen sind beim Ableiten schon zu 0 geworden, die höheren enthalten noch den Faktor <span class="f">(x₀ − x₀) = 0</span>. Übrig bleibt</p>
+        <div class="formel"><math display="block"><msup><mi>P</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mi>k</mi><mo>!</mo><mo>·</mo><msub><mi>a</mi><mi>k</mi></msub><mspace width="1.2em"/><mo>⇒</mo><mspace width="1.2em"/><msub><mi>a</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>f</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac></math></div>
+        <p style="margin-bottom:0">Die Fakultät im Nenner hebt also genau den Faktor <span class="f">k!</span> auf, der beim Ableiten entsteht. Nur so stimmt die k-te Ableitung des Polynoms bei x₀ mit der von f überein. Im Beispiel oben: <span class="f">a₂ = f″(4)/2! = (−1/32)/2 = −1/64</span>.</p>
+      </div>
+    </details>
+  </div>
+
+  <h2>Snack-Fragen</h2>
+  <div class="card">
+    <ol class="snacks">
+      <li>
+        Warum liegen Filips Werte <span class="f">2,25</span> und <span class="f">1,75</span> beide <b>über</b> den exakten Wurzeln? Gilt das für jede Stelle x?
+        <div class="try muted">Probier's aus: n = 1, x₀ = 4, x beliebig verschieben.</div>
+        <details><summary>Lösungsvorschlag</summary><div class="inner">
+          Der Graph von √x ist rechtsgekrümmt (<span class="f">f″(x) = −1/(4x√x) &lt; 0</span>). Eine rechtsgekrümmte Kurve liegt überall unter ihrer Tangente. Also überschätzt die Tangente <b>jede</b> Wurzel, egal ob links oder rechts von x₀.
+        </div></details>
+      </li>
+      <li>
+        Filip behauptet: Für <span class="f">√7</span> ist die Tangente bei <span class="f">x₀ = 9</span> besser als die bei <span class="f">x₀ = 4</span>. Stimmt das? Finde zwei Gründe.
+        <div class="try muted">Probier's aus: x = 7, n = 1, zwischen x₀ = 4 und x₀ = 9 wechseln.</div>
+        <details><summary>Lösungsvorschlag</summary><div class="inner">
+          Bei x₀ = 4: <span class="f">2 + 3·¼ = 2,75</span>, Fehler ≈ 0,104.<br>
+          Bei x₀ = 9: <span class="f">3 − 2·⅙ ≈ 2,667</span>, Fehler ≈ 0,021. Filip hat recht.<br>
+          Grund 1: Der Abstand zu x₀ ist kleiner (2 statt 3).<br>
+          Grund 2: Bei 9 ist der Graph weniger gekrümmt (<span class="f">|f″(9)| = 1/108</span> statt <span class="f">|f″(4)| = 1/32</span>), die Tangente schmiegt sich länger an.
+        </div></details>
+      </li>
+      <li>
+        Stelle <span class="f">x₀ = 4</span> und <span class="f">x = 5</span> ein und erhöhe die Ordnung von 1 auf 2. Wie stark schrumpft der Fehler? Rechne <span class="f">P₂(5)</span> von Hand nach.
+        <details><summary>Lösungsvorschlag</summary><div class="inner">
+          <span class="f">f″(4) = −1/32</span>, also <span class="f">P₂(5) = 2 + ¼ − (1/32)/2 · 1² = 2,234375</span>.<br>
+          Exakt: <span class="f">√5 ≈ 2,236068</span>. Der Fehler sinkt von ≈ 0,0139 auf ≈ 0,0017, also etwa auf ein Achtel.
+        </div></details>
+      </li>
+      <li>
+        <b>Bonus für Neugierige:</b> Stelle <span class="f">x₀ = 4</span> und <span class="f">x = 11</span> ein und erhöhe n von 1 bis 6. Was passiert? Teste danach <span class="f">x = 7</span>. Wo liegt die Grenze?
+        <details><summary>Lösungsvorschlag</summary><div class="inner">
+          Bei x = 11 wird die Näherung mit wachsendem n nicht besser, sondern springt hin und her und wird schließlich schlechter. Bei x = 7 wird sie dagegen immer genauer.<br>
+          Die Grenze ist der Abstand 4 von x₀ = 4 zur Stelle 0, an der √x nicht mehr differenzierbar ist. Die Taylor-Reihe von √x um 4 funktioniert nur für <span class="f">|x − 4| &lt; 4</span>, also für <span class="f">0 &lt; x &lt; 8</span>. Dieser Abstand heißt <b>Konvergenzradius</b>.
+        </div></details>
+      </li>
+    </ol>
+  </div>
+</div>
+
+<script>
+/* ---------- Mathematik ---------- */
+const f = x => Math.sqrt(x);
+function deriv(k, x) {            // k-te Ableitung von √x
+  let c = 1;
+  for (let j = 0; j < k; j++) c *= (0.5 - j);
+  return c * Math.pow(x, 0.5 - k);
+}
+const fact = k => (k <= 1 ? 1 : k * fact(k - 1));
+function terms(n, x0, x) {
+  const t = [];
+  for (let k = 0; k <= n; k++) t.push(deriv(k, x0) / fact(k) * Math.pow(x - x0, k));
+  return t;
+}
+const P = (n, x0, x) => terms(n, x0, x).reduce((a, b) => a + b, 0);
+const de = (v, d = 4) => v.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: d });
+
+/* ---------- Zustand ---------- */
+const S = { x0: 4, x: 5, n: 1 };
+const MAXN = 6;
+
+/* ---------- Zeichnen ---------- */
+const L = 46, R = 620, T = 16, B = 330, XMAX = 12, YMIN = -0.5, YMAX = 4.5;
+const X = x => L + x / XMAX * (R - L);
+const Y = y => T + (YMAX - y) / (YMAX - YMIN) * (B - T);
+
+function draw() {
+  const cs = getComputedStyle(document.documentElement);
+  const c = k => cs.getPropertyValue(k).trim();
+  let s = '<defs><clipPath id="clip"><rect x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '"/></clipPath></defs>';
+  // Gitter + Achsen
+  for (let i = 0; i <= XMAX; i++) s += '<line x1="' + X(i) + '" x2="' + X(i) + '" y1="' + T + '" y2="' + B + '" stroke="' + c('--grid') + '"/>'
+    + '<text x="' + X(i) + '" y="' + (Y(0) + 16) + '" font-size="11" text-anchor="middle" fill="' + c('--muted') + '">' + (i || '') + '</text>';
+  for (let j = 0; j <= 4; j++) s += '<line x1="' + L + '" x2="' + R + '" y1="' + Y(j) + '" y2="' + Y(j) + '" stroke="' + c('--grid') + '"/>'
+    + '<text x="' + (L - 8) + '" y="' + (Y(j) + 4) + '" font-size="11" text-anchor="end" fill="' + c('--muted') + '">' + j + '</text>';
+  s += '<line x1="' + L + '" x2="' + R + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="' + c('--muted') + '"/>';
+  s += '<line x1="' + X(0) + '" x2="' + X(0) + '" y1="' + T + '" y2="' + B + '" stroke="' + c('--muted') + '"/>';
+
+  // Kurven
+  let pf = '', pp = '';
+  for (let x = 0; x <= XMAX + 1e-9; x += 0.04) {
+    pf += (pf ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1);
+    const yv = Math.max(-50, Math.min(50, P(S.n, S.x0, x)));
+    pp += (pp ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(yv).toFixed(1);
+  }
+  s += '<g clip-path="url(#clip)">';
+  s += '<path d="' + pp + '" fill="none" stroke="' + c('--approx') + '" stroke-width="2.2"/>';
+  s += '<path d="' + pf + '" fill="none" stroke="' + c('--accent') + '" stroke-width="2.6"/>';
+
+  const y0 = f(S.x0), yt = f(S.x), ya = P(S.n, S.x0, S.x);
+  // Steigungsdreieck bei n = 1
+  if (S.n === 1 && Math.abs(S.x - S.x0) > 0.01) {
+    s += '<path d="M' + X(S.x0) + ' ' + Y(y0) + 'H' + X(S.x) + 'V' + Y(ya) + '" fill="none" stroke="' + c('--muted') + '" stroke-width="1.4" stroke-dasharray="5 4"/>';
+    s += '<text x="' + ((X(S.x0) + X(S.x)) / 2) + '" y="' + (Y(y0) + (ya >= y0 ? 16 : -8)) + '" font-size="12" text-anchor="middle" fill="' + c('--muted') + '">Δx = ' + de(S.x - S.x0, 2) + '</text>';
+    s += '<text x="' + (X(S.x) + (S.x > S.x0 ? 6 : -6)) + '" y="' + ((Y(y0) + Y(ya)) / 2 + 4) + '" font-size="12" text-anchor="' + (S.x > S.x0 ? 'start' : 'end') + '" fill="' + c('--muted') + '">f′(x₀)·Δx = ' + de(ya - y0, 3) + '</text>';
+  }
+  // Fehlerstrecke + Punkte
+  s += '<line x1="' + X(S.x) + '" x2="' + X(S.x) + '" y1="' + Y(0) + '" y2="' + Y(Math.max(yt, Math.min(ya, YMAX))) + '" stroke="' + c('--line') + '" stroke-dasharray="2 4"/>';
+  s += '</g>';
+  s += '<circle cx="' + X(S.x0) + '" cy="' + Y(y0) + '" r="6" fill="' + c('--accent') + '"/>'
+     + '<text x="' + (X(S.x0) - 8) + '" y="' + (Y(y0) - 10) + '" font-size="13" font-weight="700" text-anchor="end" fill="' + c('--accent') + '">B</text>';
+  s += '<circle cx="' + X(S.x) + '" cy="' + Y(yt) + '" r="5" fill="' + c('--paper') + '" stroke="' + c('--accent') + '" stroke-width="2.5"/>';
+  if (ya > YMIN && ya < YMAX) s += '<circle cx="' + X(S.x) + '" cy="' + Y(ya) + '" r="5" fill="' + c('--approx') + '"/>';
+  s += '<text x="' + (R - 4) + '" y="' + (Y(0) - 8) + '" font-size="13" text-anchor="end" fill="' + c('--muted') + '">x</text>';
+  document.getElementById('plot').innerHTML = s;
+}
+
+/* ---------- Anzeige ---------- */
+function update() {
+  document.getElementById('vx0').textContent = de(S.x0, 2);
+  document.getElementById('vx').textContent = de(S.x, 2);
+  document.getElementById('x0').value = S.x0;
+  document.getElementById('x').value = S.x;
+  document.querySelectorAll('[data-x0]').forEach(b => b.classList.toggle('on', Number(b.dataset.x0) === S.x0));
+  document.querySelectorAll('[data-x]').forEach(b => b.classList.toggle('on', Number(b.dataset.x) === S.x));
+  document.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('on', Number(b.dataset.n) === S.n));
+
+  const yt = f(S.x), ya = P(S.n, S.x0, S.x), err = ya - yt;
+  document.getElementById('lblTrue').textContent = '√' + de(S.x, 2);
+  document.getElementById('lblP').textContent = 'P' + '₀₁₂₃₄₅₆'[S.n] + '(' + de(S.x, 2) + ')';
+  document.getElementById('rTrue').textContent = de(yt, 6);
+  document.getElementById('rP').textContent = de(ya, 6);
+  const e = document.getElementById('rErr');
+  e.textContent = (err >= 0 ? '+' : '−') + de(Math.abs(err), 6);
+  e.style.color = Math.abs(err) < 0.01 ? 'var(--good)' : (Math.abs(err) > 0.2 ? 'var(--warn)' : 'var(--ink)');
+
+  const t = terms(S.n, S.x0, S.x);
+  const names = ['f(x₀)', 'f′(x₀)·Δx', 'f″(x₀)/2!·Δx²', 'f‴(x₀)/3!·Δx³', 'f⁽⁴⁾(x₀)/4!·Δx⁴', 'f⁽⁵⁾(x₀)/5!·Δx⁵', 'f⁽⁶⁾(x₀)/6!·Δx⁶'];
+  document.getElementById('terms').innerHTML = '<b style="color:var(--ink)">Summanden</b><br>'
+    + t.map((v, k) => names[k] + ' = <span class="f">' + (k && v >= 0 ? '+' : (v < 0 ? '−' : '')) + de(Math.abs(v), 6) + '</span>').join('<br>');
+  draw();
+}
+
+/* ---------- Bedienung ---------- */
+const orders = document.getElementById('orders');
+for (let n = 1; n <= MAXN; n++) {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.dataset.n = n; b.textContent = n === 1 ? 'n = 1 (Tangente)' : 'n = ' + n;
+  b.addEventListener('click', () => { S.n = n; update(); });
+  orders.appendChild(b);
+}
+document.getElementById('x0').addEventListener('input', e => { S.x0 = Number(e.target.value); update(); });
+document.getElementById('x').addEventListener('input', e => { S.x = Number(e.target.value); update(); });
+document.querySelectorAll('[data-x0]').forEach(b => b.addEventListener('click', () => { S.x0 = Number(b.dataset.x0); update(); }));
+document.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { S.x = Number(b.dataset.x); update(); }));
+try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw); } catch (e) {}
+update();
+</script>
+</body>
+</html>
