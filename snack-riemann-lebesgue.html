@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe-Snack · Streifen oder Schichten? Riemann vs. Lebesgue</title>
+<!--
+  MATHE-SNACK (Knobelkiste) – Reinschnuppern: Riemann- vs. Lebesgue-Integral, nur die zentrale Idee.
+  Voraussetzung: Riemann-Untersumme bekannt. Abhängigkeitsfrei, Formeln als Text.
+  Neue Funktionen fürs Applet: Objekt in FUNCS ergänzen (Definitionsbereich [0; 5], Werte in [0; 3]).
+  Aufgaben der Blüte: Array BLAETTER.
+-->
+<style>
+  :root {
+    --bg: #faf7f2; --paper: #fff; --ink: #1f2430; --muted: #5d6474; --line: #e4ddd2; --grid: #efe9df;
+    --riem: #2f6fdb; --riemsoft: #e6eefc; --leb: #e07a2f; --lebsoft: #fcebdc; --good: #2e9d63; --hl: #8a4fd8;
+    --l1: #6cbf84; --l2: #4aa3c7; --l3: #e6a04b; --l4: #d8667a;
+    --radius: 14px; --shadow: 0 1px 2px rgba(31,36,48,.06), 0 6px 20px rgba(31,36,48,.06);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181d; --paper: #1f2229; --ink: #eceef2; --muted: #a3a9b6; --line: #343843; --grid: #2a2d35;
+      --riem: #7aa7ff; --riemsoft: #24324d; --leb: #f2a066; --lebsoft: #3d2c20; --good: #5cc98c; --hl: #b58cf0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 40px 20px 64px; }
+  .kicker { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-family: var(--serif); font-size: clamp(28px, 4.5vw, 40px); line-height: 1.15; margin: 6px 0 8px; }
+  h1 em { color: var(--leb); }
+  .lead { color: var(--muted); margin: 0 0 24px; max-width: 700px; }
+  h2 { font-family: var(--serif); font-size: 24px; margin: 36px 0 12px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; }
+  .f { font-family: Cambria, "Times New Roman", var(--serif); white-space: nowrap; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+
+  /* Geldbeutel */
+  .coins { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .coin { width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; border: 2px solid; }
+  .c2 { background: #f3e2a8; border-color: #c9a640; color: #5a4512; }
+  .c1 { background: #e8e8e8; border-color: #a9a9a9; color: #3d3d3d; }
+  .c05 { background: #efcf9a; border-color: #b8873a; color: #5a3d12; }
+  .op { color: var(--muted); font-weight: 600; }
+  .group { display: inline-flex; gap: 4px; padding: 4px 8px; border: 1px dashed var(--line); border-radius: 30px; align-items: center; }
+  .sum { margin-left: 6px; font-weight: 600; }
+
+  /* Applet */
+  .app { display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 820px) { .app { grid-template-columns: 1fr; } }
+  svg.plot { width: 100%; height: auto; display: block; }
+  .ctrl { margin-bottom: 14px; }
+  .ctrl > label { display: flex; justify-content: space-between; font-weight: 600; font-size: 15px; }
+  .ctrl .val { font-family: Cambria, "Times New Roman", var(--serif); font-weight: 400; }
+  input[type=range] { width: 100%; accent-color: var(--leb); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .chip { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .chip:hover { border-color: var(--leb); color: var(--leb); }
+  .chip.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .chip.on.riem { background: var(--riem); border-color: var(--riem); color: #fff; }
+  .chip.on.leb { background: var(--leb); border-color: var(--leb); color: #fff; }
+  table.read { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.read td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  table.read td:last-child { text-align: right; font-family: Cambria, "Times New Roman", var(--serif); font-size: 16px; }
+  .note { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .hlbox { border-left: 4px solid var(--hl); padding: 6px 12px; background: var(--bg); border-radius: 0 10px 10px 0; font-size: 14.5px; margin-top: 12px; }
+
+  /* Blüte */
+  .bluete { display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 720px) { .bluete { grid-template-columns: 1fr; } .flower { max-width: 220px; margin: 0 auto; } }
+  .flower svg { width: 100%; height: auto; display: block; }
+  .petal { cursor: pointer; transition: transform .15s ease; transform-box: fill-box; transform-origin: center; }
+  .petal:hover { transform: scale(1.05); }
+  .petal:focus { outline: none; }
+  .level { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; color: #fff; margin: 0 0 10px; }
+  .task { margin: 0 0 12px; }
+  .task ol { margin: 6px 0 0; padding-left: 22px; }
+  details { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); margin: 8px 0; }
+  summary { cursor: pointer; padding: 8px 14px; font-weight: 600; font-size: 15px; }
+  details.tipp summary { color: var(--riem); }
+  details.loesung summary { color: var(--good); }
+  details .inner { padding: 0 14px 12px; font-size: 15px; }
+  .done-row { display: flex; gap: 10px; align-items: center; font-size: 15px; margin-top: 10px; }
+  .done-row input { width: 18px; height: 18px; accent-color: var(--good); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Mathe-Snack · Knobelkiste · zum Reinschnuppern</div>
+  <h1>Streifen oder Schichten? <em>Riemann gegen Lebesgue</em></h1>
+  <p class="lead">Ihr kennt Flächen unter Graphen über Rechtecksummen nach Riemann. Henri Lebesgue hatte 1902 eine andere Idee, mit der man sogar Funktionen integrieren kann, an denen Riemann scheitert. Hier geht es nur um diese zentrale Idee.</p>
+
+  <!-- ============ EINSTIEG ============ -->
+  <h2>Zwei Arten, Geld zu zählen</h2>
+  <div class="card">
+    <p style="margin-top:0">Lebesgue hat seine Idee selbst mit Geldzählen erklärt. Im Geldbeutel liegen diese Münzen:</p>
+    <div class="grid2">
+      <div>
+        <b style="color:var(--riem)">Wie Riemann:</b> der Reihe nach addieren
+        <div class="coins">
+          <span class="coin c2">2 €</span><span class="op">+</span><span class="coin c05">50</span><span class="op">+</span><span class="coin c2">2 €</span><span class="op">+</span><span class="coin c1">1 €</span><span class="op">+</span><span class="coin c05">50</span><span class="op">+</span><span class="coin c2">2 €</span>
+        </div>
+        <div class="small muted">2 + 0,5 + 2 + 1 + 0,5 + 2 = 8 €</div>
+      </div>
+      <div>
+        <b style="color:var(--leb)">Wie Lebesgue:</b> erst nach Wert sortieren, dann zählen
+        <div class="coins">
+          <span class="group"><span class="coin c2">2 €</span><span class="coin c2">2 €</span><span class="coin c2">2 €</span></span>
+          <span class="group"><span class="coin c1">1 €</span></span>
+          <span class="group"><span class="coin c05">50</span><span class="coin c05">50</span></span>
+        </div>
+        <div class="small muted">3 · 2 € + 1 · 1 € + 2 · 0,50 € = 8 €</div>
+      </div>
+    </div>
+    <p style="margin-bottom:0"><b>Übertragen auf Funktionen:</b> Riemann geht die <b>x-Achse</b> entlang und fragt bei jedem Stück: „Wie hoch ist f hier?“ Lebesgue geht die <b>y-Achse</b> entlang und fragt bei jeder Höhe: „<b>Wo</b> ist f mindestens so hoch, und wie lang ist diese Menge?“ Statt senkrechter Streifen entstehen waagerechte Schichten.</p>
+  </div>
+
+  <!-- ============ APPLET ============ -->
+  <h2>Applet: Streifen oder Schichten?</h2>
+  <div class="card app">
+    <div>
+      <svg class="plot" id="plot" viewBox="0 0 640 370" role="img" aria-label="Fläche unter einem Graphen, angenähert durch Streifen oder Schichten"></svg>
+    </div>
+    <div>
+      <div class="ctrl">
+        <label>Verfahren</label>
+        <div class="chips">
+          <button class="chip riem" data-mode="riem">Streifen (Riemann)</button>
+          <button class="chip leb" data-mode="leb">Schichten (Lebesgue)</button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <label>Funktion</label>
+        <div class="chips" id="funcs"></div>
+      </div>
+      <div class="ctrl">
+        <label><span id="nLabel">Anzahl</span> <span class="val" id="nVal"></span></label>
+        <input type="range" id="n" min="1" max="40" step="1" value="4">
+      </div>
+      <div class="ctrl" id="hlCtrl">
+        <label>Höhe y genauer ansehen <span class="val" id="hVal"></span></label>
+        <input type="range" id="h" min="0.05" max="2.95" step="0.05" value="1.5">
+      </div>
+      <table class="read" id="read"></table>
+      <div class="hlbox" id="hlInfo"></div>
+      <p class="note" id="note"></p>
+    </div>
+  </div>
+
+  <!-- ============ BLÜTE ============ -->
+  <h2>Knobel-Blüte</h2>
+  <p class="muted" style="margin-top:-4px">Vier Blätter, von leicht (oben) im Uhrzeigersinn bis knifflig (links). Erst knobeln, dann Tipp, dann Lösungsvorschlag.</p>
+  <div class="card bluete">
+    <div class="flower" id="flower"></div>
+    <div id="panel"></div>
+  </div>
+
+  <h2>Ausblick</h2>
+  <div class="card">
+    <p style="margin-top:0">Wozu der Aufwand? Beim Lebesgue-Integral darf man Grenzwerte und Integrale unter recht milden Bedingungen vertauschen. Das macht es zum Standardwerkzeug der modernen Analysis und der Wahrscheinlichkeitstheorie.</p>
+    <p style="margin-bottom:0">Ganz ohne Haken geht es aber nicht. Man kann beweisen, dass es Teilmengen von [0; 1] gibt, denen man überhaupt keine sinnvolle Länge geben kann (Vitali, 1905). Wer mehr wissen will, sucht nach „Maßtheorie“.</p>
+  </div>
+</div>
+
+<script>
+const de = (v, d = 4) => (Math.abs(v) < 5e-13 ? 0 : v).toLocaleString('de-DE', { maximumFractionDigits: d });
+
+/* =============== Applet =============== */
+const XMAX = 5, YMAX = 3, N = 2000, DX = XMAX / N;
+const FUNCS = {
+  gerade:  { label: 'Gerade',     f: x => 0.4 * x + 0.5 },
+  parabel: { label: 'Parabel',    f: x => -0.32 * (x - 2.5) ** 2 + 2.5 },
+  huegel:  { label: 'Zwei Hügel', f: x => 1.5 - 1.1 * Math.cos(2 * Math.PI * x / 2.5) },
+  treppe:  { label: 'Treppe',     f: x => [2, 3, 1, 3, 2][Math.min(4, Math.floor(x))] }
+};
+const S = { mode: 'leb', fn: 'huegel', n: 4, h: 1.5 };
+
+function samples(F) { const v = []; for (let i = 0; i < N; i++) v.push(F.f((i + 0.5) * DX)); return v; }
+function levelSet(vals, y) {          // Menge {x : f(x) ≥ y} als Liste von Intervallen
+  const segs = []; let start = -1;
+  for (let i = 0; i <= N; i++) {
+    const inSet = i < N && vals[i] >= y - 1e-12;
+    if (inSet && start < 0) start = i;
+    if (!inSet && start >= 0) { segs.push([start * DX, i * DX]); start = -1; }
+  }
+  return segs;
+}
+const segLen = segs => segs.reduce((a, s) => a + s[1] - s[0], 0);
+
+function draw() {
+  const F = FUNCS[S.fn], vals = samples(F);
+  const cs = getComputedStyle(document.documentElement), c = k => cs.getPropertyValue(k).trim();
+  const L = 40, R = 620, T = 16, B = 330;
+  const X = x => L + x / XMAX * (R - L), Y = y => B - y / YMAX * (B - T);
+  let s = '';
+  for (let i = 0; i <= XMAX; i++) s += '<line x1="' + X(i) + '" x2="' + X(i) + '" y1="' + T + '" y2="' + B + '" stroke="' + c('--grid') + '"/><text x="' + X(i) + '" y="' + (B + 30) + '" font-size="12" text-anchor="middle" fill="' + c('--muted') + '">' + i + '</text>';
+  for (let j = 0; j <= YMAX; j++) s += '<line x1="' + L + '" x2="' + R + '" y1="' + Y(j) + '" y2="' + Y(j) + '" stroke="' + c('--grid') + '"/><text x="' + (L - 8) + '" y="' + (Y(j) + 4) + '" font-size="12" text-anchor="end" fill="' + c('--muted') + '">' + j + '</text>';
+
+  const exact = vals.reduce((a, v) => a + v * DX, 0);
+  let approx = 0;
+  if (S.mode === 'riem') {
+    const w = XMAX / S.n;
+    for (let j = 0; j < S.n; j++) {
+      const a = j * w, b = a + w;
+      let m = Math.min(F.f(a + 1e-9), F.f(b - 1e-9));
+      for (let i = Math.floor(a / DX); i < Math.min(N, Math.ceil(b / DX)); i++) m = Math.min(m, vals[i]);
+      approx += m * w;
+      s += '<rect x="' + X(a) + '" y="' + Y(m) + '" width="' + (X(b) - X(a)) + '" height="' + (B - Y(m)) + '" fill="' + c('--riemsoft') + '" stroke="' + c('--riem') + '" stroke-width="1.2"/>';
+    }
+  } else {
+    const d = YMAX / S.n;
+    for (let k = 0; k < S.n; k++) {
+      const segs = levelSet(vals, (k + 1) * d);
+      approx += d * segLen(segs);
+      segs.forEach(g => {
+        s += '<rect x="' + X(g[0]) + '" y="' + Y((k + 1) * d) + '" width="' + (X(g[1]) - X(g[0])) + '" height="' + (Y(k * d) - Y((k + 1) * d)) + '" fill="' + c('--lebsoft') + '" fill-opacity="' + (k % 2 ? 0.75 : 1) + '" stroke="' + c('--leb') + '" stroke-width="1.2"/>';
+      });
+    }
+    // hervorgehobene Höhe
+    const segs = levelSet(vals, S.h), len = segLen(segs);
+    s += '<line x1="' + L + '" x2="' + R + '" y1="' + Y(S.h) + '" y2="' + Y(S.h) + '" stroke="' + c('--hl') + '" stroke-width="1.5" stroke-dasharray="6 4"/>';
+    s += '<text x="' + (R - 4) + '" y="' + (Y(S.h) - 6) + '" font-size="12" text-anchor="end" fill="' + c('--hl') + '">y = ' + de(S.h, 2) + '</text>';
+    segs.forEach(g => {
+      s += '<line x1="' + X(g[0]) + '" x2="' + X(g[1]) + '" y1="' + (B + 8) + '" y2="' + (B + 8) + '" stroke="' + c('--hl') + '" stroke-width="6" stroke-linecap="round"/>';
+      s += '<line x1="' + X(g[0]) + '" x2="' + X(g[0]) + '" y1="' + Y(S.h) + '" y2="' + (B + 8) + '" stroke="' + c('--hl') + '" stroke-width="1" stroke-dasharray="2 3"/>';
+      s += '<line x1="' + X(g[1]) + '" x2="' + X(g[1]) + '" y1="' + Y(S.h) + '" y2="' + (B + 8) + '" stroke="' + c('--hl') + '" stroke-width="1" stroke-dasharray="2 3"/>';
+    });
+    document.getElementById('hlInfo').innerHTML = '<b style="color:var(--hl)">Menge {x : f(x) ≥ ' + de(S.h, 2) + '}</b><br>'
+      + (segs.length ? segs.map(g => '[' + de(g[0], 2) + '; ' + de(g[1], 2) + ']').join(' ∪ ') : 'leer')
+      + '<br>Länge: <b>' + de(len, 3) + '</b>' + (segs.length > 1 ? ' <span class="muted">(aus ' + segs.length + ' Stücken)</span>' : '');
+  }
+  s += '<line x1="' + L + '" x2="' + R + '" y1="' + B + '" y2="' + B + '" stroke="' + c('--muted') + '"/><line x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + B + '" stroke="' + c('--muted') + '"/>';
+  let p = ''; vals.forEach((v, i) => { p += (i ? 'L' : 'M') + X((i + 0.5) * DX).toFixed(1) + ' ' + Y(v).toFixed(1); });
+  s += '<path d="' + p + '" fill="none" stroke="' + c('--ink') + '" stroke-width="2.4"/>';
+  document.getElementById('plot').innerHTML = s;
+
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  document.querySelectorAll('[data-fn]').forEach(b => b.classList.toggle('on', b.dataset.fn === S.fn));
+  document.getElementById('nLabel').textContent = S.mode === 'riem' ? 'Anzahl Streifen' : 'Anzahl Schichten';
+  document.getElementById('nVal').textContent = S.n + (S.mode === 'riem' ? ' (Breite ' + de(XMAX / S.n, 3) + ')' : ' (Höhe ' + de(YMAX / S.n, 3) + ')');
+  document.getElementById('hVal').textContent = de(S.h, 2);
+  document.getElementById('hlCtrl').style.display = S.mode === 'leb' ? '' : 'none';
+  document.getElementById('hlInfo').style.display = S.mode === 'leb' ? '' : 'none';
+  document.getElementById('read').innerHTML =
+      '<tr><td>' + (S.mode === 'riem' ? 'Untersumme mit Streifen' : 'Summe der Schichten') + '</td><td style="color:var(--' + S.mode + ')">' + de(approx, 4) + '</td></tr>'
+    + '<tr><td>Fläche (genau)</td><td>' + de(exact, 4) + '</td></tr>'
+    + '<tr><td>Unterschied</td><td>' + de(exact - approx, 4) + '</td></tr>';
+  document.getElementById('note').textContent = S.mode === 'riem'
+    ? 'Jeder Streifen bekommt als Höhe den kleinsten Funktionswert über seinem Stück der x-Achse.'
+    : 'Jede Schicht (Höhe y bis y + Δy) bekommt als Breite die Länge der Menge, auf der f mindestens bis zur Oberkante der Schicht reicht. Bei zwei Hügeln besteht diese Menge aus mehreren Stücken.';
+}
+const fb = document.getElementById('funcs');
+Object.entries(FUNCS).forEach(([k, F]) => { const b = document.createElement('button'); b.className = 'chip'; b.dataset.fn = k; b.textContent = F.label;
+  b.addEventListener('click', () => { S.fn = k; draw(); }); fb.appendChild(b); });
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.mode; draw(); }));
+document.getElementById('n').addEventListener('input', e => { S.n = Number(e.target.value); draw(); });
+document.getElementById('h').addEventListener('input', e => { S.h = Number(e.target.value); draw(); });
+try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw); } catch (e) {}
+draw();
+
+/* =============== Blüte =============== */
+const BLAETTER = [
+  {
+    name: 'Blatt 1 · leicht',
+    text: 'Betrachte <span class="f">f(x) = x</span> auf <span class="f">[0; 1]</span>.<ol><li>Berechne die Untersumme mit 4 Streifen.</li><li>Zerlege jetzt die y-Achse in 4 Schichten der Höhe ¼. Die Schicht von <span class="f">k/4</span> bis <span class="f">(k+1)/4</span> bekommt als Breite die Länge der Menge <span class="f">{x : x ≥ (k+1)/4}</span>. Addiere.</li><li>Wie lang ist die Menge <span class="f">{x ∈ [0; 1] : x ≥ y}</span> allgemein? Wie erhältst du damit genau ½?</li></ol>',
+    tipp: 'Zeichne den Graphen und markiere für eine Höhe y die passende Menge auf der x-Achse. Es ist ein Intervall.',
+    loesung: '1. <span class="f">¼ · (0 + ¼ + ½ + ¾) = 0,375</span><br>2. Die Längen sind ¾, ½, ¼ und 0, also <span class="f">¼ · 1,5 = 0,375</span>. Dasselbe Ergebnis!<br>3. Die Menge ist <span class="f">[y; 1]</span> mit Länge <span class="f">1 − y</span>. Trägt man diese Länge über der y-Achse auf, entsteht wieder ein Dreieck mit Fläche ½. Lebesgue schaut sozusagen von der Seite auf den Graphen.'
+  },
+  {
+    name: 'Blatt 2 · mittel',
+    text: 'Eine Treppenfunktion auf <span class="f">[0; 5]</span> hat auf den Intervallen der Länge 1 nacheinander die Werte <span class="f">2, 3, 1, 3, 2</span>.<ol><li>Berechne die Fläche wie Riemann (Streifen) und wie beim Münzensortieren (gleiche Werte zusammenfassen).</li><li>Berechne sie mit Schichten der Höhe 1: Wie lang sind die Mengen <span class="f">{f ≥ 1}</span>, <span class="f">{f ≥ 2}</span> und <span class="f">{f ≥ 3}</span>?</li></ol><span class="small muted">Im Applet: „Treppe“, Schichten, Anzahl 3.</span>',
+    tipp: 'Beim Sortieren: Auf welcher Gesamtlänge hat f den Wert 3? Bei den Schichten: Die Menge {f ≥ 2} besteht aus zwei Stücken.',
+    loesung: '1. Riemann: <span class="f">2 + 3 + 1 + 3 + 2 = 11</span>. Sortiert: Wert 1 auf Länge 1, Wert 2 auf Länge 2, Wert 3 auf Länge 2, also <span class="f">1·1 + 2·2 + 3·2 = 11</span>.<br>2. <span class="f">{f ≥ 1} = [0; 5]</span> hat Länge 5, <span class="f">{f ≥ 2} = [0; 2] ∪ [3; 5]</span> hat Länge 4, <span class="f">{f ≥ 3} = [1; 2] ∪ [3; 4]</span> hat Länge 2. Summe: <span class="f">5 + 4 + 2 = 11</span>.'
+  },
+  {
+    name: 'Blatt 3 · knifflig',
+    text: 'Für Lebesgue braucht man Längen von beliebigen Mengen, nicht nur von Intervallen.<ol><li>Welche Länge sollte die Menge <span class="f">{½}</span> haben, die nur aus einem Punkt besteht?</li><li>Wie lang ist <span class="f">[0; 1]</span> ohne den Punkt ½? Ohne endlich viele Punkte?</li><li>Wie lang ist <span class="f">[0; 1]</span> ohne die unendlich vielen Punkte <span class="f">1, ½, ⅓, ¼, …</span>?</li></ol>',
+    tipp: 'Eine Menge, die in ein Intervall passt, kann nicht länger sein als dieses Intervall. In welche Intervalle passt der Punkt ½?',
+    loesung: '1. Der Punkt ½ passt in jedes Intervall <span class="f">[½ − ε; ½ + ε]</span> der Länge 2ε, egal wie klein ε ist. Die Länge kann also nur 0 sein.<br>2. Beides Mal 1, denn endlich viele Punkte haben zusammen die Länge 0.<br>3. Auch 1. Dass unendlich viele Punkte ebenfalls zusammen Länge 0 haben können, zeigt Blatt 4.'
+  },
+  {
+    name: 'Blatt 4 · Profi',
+    text: 'Die <b>Dirichlet-Funktion</b> auf <span class="f">[0; 1]</span> ist 1 bei rationalen x und 0 bei irrationalen x.<ol><li>Warum ist jede Untersumme 0 und jede Obersumme 1? Was bedeutet das für das Riemann-Integral?</li><li>Zeige: Die rationalen Zahlen in <span class="f">[0; 1]</span> haben zusammen die Länge 0.</li><li>Welchen Wert liefert damit das Lebesgue-Integral?</li></ol>',
+    tipp: 'Zu 1: In jedem noch so kleinen Intervall liegen rationale und irrationale Zahlen.<br>Zu 2: Man kann die rationalen Zahlen in eine Liste schreiben: 0, 1, ½, ⅓, ⅔, ¼, ¾, ⅕, … Das ist eine Bijektion von ℕ auf diese Menge, wie bei der Sternaufgabe ℕ → ℤ in der Knobelkiste. Überdecke die n-te Zahl der Liste mit einem Intervall der Länge <span class="f">ε/2ⁿ</span>.<br><b>Geometrische Reihe:</b> <span class="f">½ + ¼ + ⅛ + … = 1</span>. Halbiere ein Quadrat, dann die Hälfte des Rests, dann wieder die Hälfte … zusammen füllen die Stücke genau das ganze Quadrat.',
+    loesung: '1. Auf jedem Streifen ist das Minimum 0 und das Maximum 1. Untersumme und Obersumme bleiben also bei 0 und 1, egal wie fein man zerlegt. Sie nähern sich nicht an, die Funktion ist <b>nicht Riemann-integrierbar</b>.<br>2. Die Intervalle haben zusammen höchstens die Länge <span class="f">ε/2 + ε/4 + ε/8 + … = ε · (½ + ¼ + …) = ε</span>. Weil ε beliebig klein sein darf, ist die Länge der Menge 0.<br>3. f hat den Wert 1 nur auf einer Menge der Länge 0 und sonst den Wert 0. Das Lebesgue-Integral ist also <span class="f">1 · 0 + 0 · 1 = 0</span>. Genau wie beim Münzensortieren: Wert mal Länge der Menge, auf der der Wert angenommen wird.'
+  }
+];
+const COLORS = ['var(--l1)', 'var(--l2)', 'var(--l3)', 'var(--l4)'];
+const KEY = 'knobelkiste-riemann-lebesgue-v1';
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+let sel = 0;
+function renderFlower() {
+  let s = '<svg viewBox="0 0 220 220" role="group" aria-label="Knobel-Blüte">';
+  BLAETTER.forEach((b, i) => {
+    const ang = i * 90, rad = (ang - 90) * Math.PI / 180, cx = 110 + Math.cos(rad) * 54, cy = 110 + Math.sin(rad) * 54, ok = done.has(i);
+    s += '<g class="petal" tabindex="0" role="button" aria-label="' + b.name + '" data-i="' + i + '"><ellipse cx="' + cx + '" cy="' + cy + '" rx="30" ry="44" transform="rotate(' + ang + ' ' + cx + ' ' + cy + ')" fill="' + COLORS[i] + '" fill-opacity="' + (ok ? 0.9 : 0.18) + '" stroke="' + COLORS[i] + '" stroke-width="' + (sel === i ? 4 : 2) + '"/>'
+      + '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + (ok ? '#fff' : 'currentColor') + '">' + (ok ? '✓' : i + 1) + '</text></g>';
+  });
+  s += '<circle cx="110" cy="110" r="27" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><text x="110" y="117" text-anchor="middle" font-size="19" font-weight="700" font-family="Georgia, serif" fill="currentColor">∫</text></svg>';
+  const fl = document.getElementById('flower'); fl.innerHTML = s;
+  fl.querySelectorAll('.petal').forEach(p => {
+    const pick = () => { sel = Number(p.dataset.i); renderFlower(); renderPanel(); };
+    p.addEventListener('click', pick);
+    p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+}
+function renderPanel() {
+  const b = BLAETTER[sel];
+  document.getElementById('panel').innerHTML = '<span class="level" style="background:' + COLORS[sel] + '">' + b.name + '</span>'
+    + '<div class="task">' + b.text + '</div>'
+    + '<details class="tipp"><summary>Tipp</summary><div class="inner">' + b.tipp + '</div></details>'
+    + '<details class="loesung"><summary>Lösungsvorschlag zum Selbst-Checken</summary><div class="inner">' + b.loesung + '</div></details>'
+    + '<label class="done-row"><input type="checkbox" id="doneBox" ' + (done.has(sel) ? 'checked' : '') + '> Erledigt</label>';
+  document.getElementById('doneBox').addEventListener('change', e => {
+    if (e.target.checked) done.add(sel); else done.delete(sel);
+    try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (err) {}
+    renderFlower();
+  });
+}
+renderFlower(); renderPanel();
+</script>
+</body>
+</html>
