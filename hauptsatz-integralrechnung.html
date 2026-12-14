@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hauptsatz der Integralrechnung</title>
+<meta name="claude:search" content="Interaktive Lernumgebung zum Hauptsatz der Integralrechnung für die Oberstufe. Lernende lesen einen fiktiven Brief von Leibniz an Newton, sortieren die Fragmente eines zerrissenen Beweismanuskripts samt Skizzen, erkunden im Applet, wie ein Flächenstück zwischen zwei Rechtecken eingeklemmt wird, wenn h gegen 0 geht, und sichern die Beweisidee mit Stichsätzen und Lückentext. Dazu eine Zusatzaufgabe zu unstetigen Funktionen und der Hauptsatz in der Form F(b) − F(a).">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1d1a26;--mut:#5d5869;--line:#dcd7e5;--pan:#f4f2f8;--paper:#fbfaf7;--min:#2f5bd3;--max:#d63a22;--area:#6c4fae;--ok:#18794a;--bad:#b4232c;--pri:#2a2140;--onpri:#fff;--hl:rgba(47,91,211,.12);--okbg:rgba(24,121,74,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14121a;--ink:#ece9f2;--mut:#a9a3b8;--line:#3a3448;--pan:#1e1b27;--paper:#23202b;--min:#83a0ff;--max:#ff7b5e;--area:#b597f2;--ok:#55d593;--bad:#ff6b72;--pri:#c9b6ff;--onpri:#17121f;--hl:rgba(131,160,255,.16);--okbg:rgba(85,213,147,.14)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14121a;--ink:#ece9f2;--mut:#a9a3b8;--line:#3a3448;--pan:#1e1b27;--paper:#23202b;--min:#83a0ff;--max:#ff7b5e;--area:#b597f2;--ok:#55d593;--bad:#ff6b72;--pri:#c9b6ff;--onpri:#17121f;--hl:rgba(131,160,255,.16);--okbg:rgba(85,213,147,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.08;margin:0 0 .45em;font-weight:800}
+h2{font-size:clamp(30px,4.2vw,44px)}h3{font-size:21px;line-height:1.2;font-weight:700}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.st[hidden]{display:none}
+.lead{font-size:18px;max-width:68ch;margin:0 0 1.4em}
+.mut{color:var(--mut)}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--mut)}
+.pri{background:var(--pri);border-color:var(--pri);color:var(--onpri)}.pri:hover{border-color:var(--pri);filter:brightness(1.12)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+:focus-visible{outline:3px solid var(--min);outline-offset:2px}
+.c-min{color:var(--min)}.c-max{color:var(--max)}.c-ar{color:var(--area)}
+.next{margin-top:32px;display:flex;justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{background:#2a2140;color:#f3effa;padding-bottom:0}
+.hdg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+.hd h1{font-size:clamp(34px,5.2vw,54px);margin:0;color:#fff}
+.hd p{margin:.6em 0 0;color:#d6cdea;max-width:54ch;font-size:18px}
+#art svg{display:block;width:100%;height:auto;max-height:250px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:clamp(18px,3vw,30px);scrollbar-width:thin}
+.tabs a{flex:none;color:#e6dff5;text-decoration:none;padding:10px 16px;border-radius:12px 12px 0 0;min-height:46px;display:flex;align-items:center;font-weight:500;font-size:16px}
+.tabs a:hover{background:rgba(255,255,255,.08)}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700}
+@media(max-width:760px){.hdg{grid-template-columns:1fr}#art{display:none}}
+</style>
+<header class="band hd">
+  <div class="in hdg">
+    <div>
+      <h1>Hauptsatz der Integralrechnung</h1>
+      <p>Leibniz schreibt an Newton und erklärt ohne eine einzige Formel, warum die Ableitung der Flächenfunktion wieder f ergibt. Setzt sein zerrissenes Beweismanuskript wieder zusammen.</p>
+    </div>
+    <div id="art" aria-hidden="true"></div>
+  </div>
+  <nav class="in tabs" id="tabs" aria-label="Stationen">
+    <a href="#brief">Der Brief</a>
+    <a href="#aufgabe-1">Aufgabe 1: Sortieren</a>
+    <a href="#applet">Applet</a>
+    <a href="#aufgabe-2">Aufgabe 2: Stichsätze</a>
+    <a href="#sicherung">Sicherung</a>
+    <a href="#sprinter">Für Schnelle</a>
+    <a href="#hauptsatz">Hauptsatz</a>
+  </nav>
+</header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3.5vw,44px);align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.letter{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(20px,4vw,44px);font-family:Alegreya,Georgia,serif;font-size:18.5px;line-height:1.62;box-shadow:0 18px 36px -26px rgba(0,0,0,.45)}
+.letter p{margin:0 0 1em;padding:2px 6px;margin-inline:-6px;border-radius:4px;transition:background .4s}
+.letter p.hl{background:var(--hl)}
+.letter .sig{text-align:right;font-style:italic;margin-top:1.4em}
+.letter sup{font-size:.7em}
+.fn{font-family:"Alegreya Sans",sans-serif;font-size:14.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px;margin-top:22px;line-height:1.45}
+.box{background:var(--pan);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.box p{margin:.4em 0}
+.box ul{margin:.4em 0;padding-left:1.1em}.box li{margin:.35em 0}
+.goal{font-size:22px;text-align:center;padding:6px 0}
+</style>
+<section class="st band" id="v-brief" data-v="brief" hidden>
+  <div class="in two">
+    <article class="letter" id="letter">
+      <p>Lieber Sir Isaac Newton<sup>1</sup>, verehrte Freunde der Mathematik,</p>
+      <p data-p="0">wie Ihr sicher schon mitbekommen habt, ist mir ein Meilenstein zur Integralrechnung gelungen, von dem ich Euch unbedingt berichten muss. Wir hatten bereits seit langem die Vermutung, dass die Fläche unter einer Funktion und die Funktion selbst durch die Ableitung zusammenhängen. Nehmen wir also einmal an, wir haben eine Funktion f gegeben und kennen von dieser Funktion nun auch die Flächenfunktion A. Diese Flächenfunktion beschreibt an jeder Stelle den Flächeninhalt, der sich zwischen der x-Achse und f auf dem Intervall von 0 bis zu dieser Stelle befindet.</p>
+      <p data-p="1">Lasst mich Euch erklären, wie Ihr zeigen könnt, dass die Ableitung eben dieser Flächenfunktion A gerade die Funktion f ergibt! Ich wählte eine beliebige Stelle x aus und betrachtete die Fläche unter der Funktion von dieser Stelle x bis zu einer um den Wert h weiter hinten liegenden Stelle. Genau diese Fläche konnte ich auch durch die Flächenfunktion bestimmen, denn sie ist der Flächeninhalt von 0 bis zu der um h erhöhten Stelle abzüglich des Flächeninhalts von 0 bis zu eben jener Stelle.</p>
+      <p data-p="2">Nun, mein geschätzter Kollege, ging ich hin und stellte eine Abschätzung eben dieser Fläche an. Die Funktion f wird zweifelsohne in dem Bereich von meiner Stelle bis zu der um h erhöhten Stelle irgendwo einen größten und irgendwo einen kleinsten Wert betragen. Unsere Fläche muss also mindestens so groß sein wie ein Rechteck der Breite h und der Höhe jenes kleinsten Funktionswertes. Sie muss aber auch höchstens so groß sein wie ein Rechteck der Breite h und mit dem größten Wert als Höhe.</p>
+      <p data-p="3">An dieser Abschätzung führte ich eine Rechenoperation aus, bei der ich alle Terme durch den Wert h teilte. Die Ungleichung blieb gültig, weil mein Wert h positiv und größer als 0 gewählt war. Der Gewinn zeigte sich im mittleren Term meiner Abschätzung, der nun ganz und gar aussah wie einer jener Differenzenquotienten, die man auch bei Ableitungen schon gesehen hatte.</p>
+      <p data-p="4">Nun ließ ich meiner Phantasie freien Lauf und stellte mir den Wert h immer kleiner und kleiner werdend vor. Dabei bemerkte ich, dass die linke und die rechte Seite meiner Abschätzung sich einander immer weiter annäherten und schließlich sogar denselben Wert betrugen. Und zwar nicht irgendeinen Wert, sondern genau den Wert unserer Funktion f an der von uns zu Beginn gewählten Stelle! Auch der mittlere Teil erfüllte nun genau die Definition der Ableitung und brachte mich dadurch zum Ziel.</p>
+      <p class="sig">Mit dem Ausdruck meiner vorzüglichen Hochachtung,<br>Euer Gottfried Wilhelm Leibniz</p>
+      <p class="fn"><sup>1</sup> Newton und Leibniz entdeckten unabhängig voneinander den Beweis, beide allerdings in einer anderen Variante. Die beiden waren durch den Streit um den Beweis heftig verfeindete Konkurrenten, was auch die Atmosphäre zwischen englischen und deutschen Mathematikern stark beeinflusste. Einen so nett formulierten Brief wird es zwischen den beiden also nicht gegeben haben.</p>
+    </article>
+    <aside>
+      <div class="box">
+        <h3>Worum geht es?</h3>
+        <p>Gegeben ist eine Funktion f und ihre Flächenfunktion A: <span class="m" data-t="A(x)">A(x)</span> ist der Flächeninhalt zwischen f und der x-Achse auf dem Intervall <span class="m" data-t="[0\,;\,x]">[0 ; x]</span>.</p>
+        <p>Leibniz will zeigen:</p>
+        <p class="goal"><span class="m" data-t="A'(x)=f(x)">A′(x) = f(x)</span></p>
+        <p>Lies den Brief genau. In Aufgabe 1 baust du aus seinen Worten den mathematischen Beweis zusammen.</p>
+      </div>
+      <div class="box">
+        <h3>Leibniz und Newton</h3>
+        <ul>
+          <li><b>Gottfried Wilhelm Leibniz</b> (1646–1716), Philosoph und Mathematiker aus Leipzig, später in Hannover. Von ihm stammen das Integralzeichen ∫ und die Schreibweise dx, die wir bis heute benutzen.</li>
+          <li><b>Isaac Newton</b> (1643–1727), englischer Physiker und Mathematiker. Er nannte seine Version der Analysis „Fluxionsrechnung“.</li>
+          <li>Beide fanden den Zusammenhang von Fläche und Ableitung unabhängig voneinander. Der Streit darüber, wer zuerst war, dauerte Jahrzehnte.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+  <div class="in next"><a class="btn pri" href="#aufgabe-1">Weiter zu Aufgabe 1 →</a></div>
+</section>
+
+<style>
+.task{background:var(--pan);border-radius:14px;padding:16px 20px;margin-bottom:22px;max-width:900px}
+.task p{margin:.35em 0}
+#sortArea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(16px,3vw,32px);align-items:start}
+@media(max-width:900px){#sortArea{grid-template-columns:1fr}}
+.pool{background:var(--pan);border-radius:14px;padding:14px 16px 4px;min-height:140px}
+.pool h3{font-size:18px;margin:4px 0 10px}
+.pf,.pi{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.empty{color:var(--mut);font-size:15px;margin:0 0 12px}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer;box-shadow:0 3px 8px -4px rgba(0,0,0,.4);touch-action:manipulation;user-select:none;-webkit-user-select:none;font-size:16px;line-height:1.4}
+.pool .card{transform:rotate(var(--r,0deg))}
+.card p{margin:.2em 0}
+.card.f{flex:1 1 220px}
+.card.i{flex:0 1 180px;padding:6px}
+.card.sel{outline:3px solid var(--min);outline-offset:2px}
+.card svg{display:block;width:100%;height:auto}
+.card .katex-display{margin:.25em 0}
+.card .katex{font-size:1.08em}
+.pm{text-align:center;margin:.3em 0;font-style:italic}
+.card .x{position:absolute;top:-11px;right:-11px;min-height:0;width:26px;height:26px;padding:0;border-radius:50%;font-size:15px;line-height:1;background:var(--bg)}
+.card .x::after{content:"";position:absolute;inset:-9px}
+[data-pick] .pool{cursor:default}
+.board{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:30px minmax(0,1.7fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.bhead{font-weight:700;color:var(--mut);font-size:15px;align-items:end}
+.nr{font-family:Alegreya,serif;font-weight:800;font-size:22px;align-self:center;text-align:center;color:var(--mut)}
+.slot{position:relative;min-height:74px;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:stretch;justify-content:center;padding:4px;transition:border-color .15s,background .15s}
+.slot>.card{flex:1;transform:none}
+.slot .ph{align-self:center;color:var(--mut);font-size:14.5px;text-align:center}
+[data-pick=f] .slot.sf,[data-pick=i] .slot.si{border-color:var(--min);background:var(--hl);cursor:pointer}
+.slot.ok{border:2px solid var(--ok);background:var(--okbg)}
+.slot.bad{border:2px solid var(--bad)}
+.slot.ok::before,.slot.bad::before{position:absolute;left:-9px;top:-9px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;z-index:2}
+.slot.ok::before{content:"✓";background:var(--ok)}.slot.bad::before{content:"✗";background:var(--bad)}
+@media(max-width:560px){.brow{grid-template-columns:26px minmax(0,1fr)}.slot.si{grid-column:2;min-height:54px;max-width:250px}.bhead span:last-child{display:none}}
+.fb{margin-top:16px;padding:14px 18px;border-radius:12px;background:var(--pan);max-width:900px}
+.fb:empty{display:none}
+.fb.win{background:var(--okbg)}
+.lnk{min-height:0;padding:2px 8px;font-size:15px;margin-left:4px}
+.sbtn{margin-top:18px}
+.bhint{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;background:var(--pri);color:var(--onpri);border-radius:16px;padding:20px 24px;margin-bottom:24px;max-width:900px}
+.bhint div{flex:1 1 380px}
+.bhint strong{display:block;font-family:Alegreya,Georgia,serif;font-size:clamp(24px,3vw,30px);line-height:1.1;margin-bottom:6px}
+.bhint p{margin:0;font-size:18px}
+.bhint .btn{background:var(--onpri);color:var(--pri);border-color:var(--onpri);font-weight:700;font-size:18px;padding:10px 22px}
+</style>
+<section class="st band" id="v-aufgabe-1" data-v="aufgabe-1" hidden>
+  <div class="in">
+    <h2>Aufgabe 1: Das zerrissene Manuskript</h2>
+    <div class="task">
+      <p>Sortiert die Fragmente des zerrissenen Beweismanuskripts so, dass der von Leibniz beschriebene Beweis entsteht. Links entsteht die Spalte mit den mathematischen Schritten, rechts die Spalte mit den passenden Bildern. <b>Achtung:</b> Nicht zu jedem Fragment gibt es ein Bild!</p>
+      <p class="mut">So geht’s: Tippe ein Fragment an und danach das Feld, in das es gehören soll. Am Computer kannst du auch ziehen. Mit × legst du ein Fragment zurück. Besprecht eure Reihenfolge mit dem Partner, bevor ihr überprüft.</p>
+    </div>
+    <div class="bhint" role="note">
+      <div>
+        <strong>Der Brief ist eure Bauanleitung!</strong>
+        <p>Leibniz beschreibt jeden Beweisschritt in Worten. Geht beim Sortieren immer wieder zurück zum Brief und sucht die passende Stelle. Euer Brett bleibt dabei erhalten.</p>
+      </div>
+      <a class="btn" href="#brief">Zum Brief →</a>
+    </div>
+    <div id="sortArea">
+      <div class="pool" id="pool">
+        <h3>Fragmente</h3>
+        <div class="pf" id="poolF"></div>
+        <h3>Bilder</h3>
+        <div class="pi" id="poolI"></div>
+      </div>
+      <div>
+        <div class="brow bhead"><span></span><span>Mathematische Schritte</span><span>Bilder</span></div>
+        <div class="board" id="board"></div>
+      </div>
+    </div>
+    <div class="btns sbtn">
+      <button class="pri" id="schk">Überprüfen</button>
+      <button id="stip">Tipp</button>
+      <button id="ssol">Lösung zeigen</button>
+      <button id="smix">Neu mischen</button>
+    </div>
+    <div class="fb" id="sfb" aria-live="polite"></div>
+  </div>
+  <div class="in next"><a class="btn pri" href="#aufgabe-2">Weiter zu Aufgabe 2 →</a></div>
+</section>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:980px){.app{grid-template-columns:1fr}}
+.plot{display:block;width:100%;height:clamp(250px,44vw,420px);background:var(--pan);border-radius:14px}
+.plot text{font:14px "Alegreya Sans",sans-serif;fill:var(--ink)}
+.plot .mut{fill:var(--mut)}
+.ax{stroke:var(--mut);stroke-width:1.3;fill:none}
+.cv{stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linejoin:round}
+.cv.ref{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 5}
+.ar{fill:var(--area);fill-opacity:.38;stroke:var(--area);stroke-width:1}
+.rmin{fill:var(--min);fill-opacity:.2;stroke:var(--min);stroke-width:2}
+.rmax{fill:var(--max);fill-opacity:.07;stroke:var(--max);stroke-width:2}
+.dl{stroke-dasharray:5 4;stroke-width:1.4;fill:none}
+.smin{stroke:var(--min)}.smax{stroke:var(--max)}.sar{stroke:var(--area);stroke-width:2}.sax{stroke:var(--mut)}
+.plot .tmin{fill:var(--min);font-weight:700}.plot .tmax{fill:var(--max);font-weight:700}.plot .tar{fill:var(--area);font-weight:700}
+.pmin{fill:var(--min)}.pmax{fill:var(--max)}.dot{fill:var(--ink)}.odot{fill:var(--pan);stroke:var(--ink);stroke-width:2}
+.brk{stroke:var(--max);stroke-width:4;stroke-linecap:round}
+.plot .le{font-size:26px;fill:var(--mut)}
+.ctl{display:grid;gap:6px;margin-bottom:16px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:500;gap:10px}
+.chk{justify-content:flex-start!important;gap:10px!important;min-height:44px;align-items:center!important;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--pri)}
+input[type=range]{width:100%;height:40px;accent-color:var(--pri);margin:0}
+output{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.iq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:17px;background:var(--pan);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.iq b{font-variant-numeric:tabular-nums}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.25}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+.fxl{font-size:17px;margin:4px 2px 0}
+.warn{color:var(--bad);font-weight:700;min-height:1.5em}
+.sq{position:relative;height:124px;margin:14px 10px 0}
+.sq .tr{position:absolute;left:0;right:0;top:46px;height:4px;background:var(--line);border-radius:2px}
+.sq .tl{position:absolute;top:42px;width:1.5px;height:12px;background:var(--mut);transform:translateX(-50%)}
+.sq .tk{position:absolute;top:102px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
+.sq .mk{position:absolute;transform:translateX(-50%)}
+.sq .fx{top:35px;height:28px;width:0;border-left:2px dashed var(--ink)}
+.sq .mn{top:38px;height:22px;width:5px;border-radius:2px;background:var(--min)}
+.sq .mx{top:38px;height:22px;width:5px;border-radius:2px;background:var(--max)}
+.sq .dq{top:41px;width:13px;height:13px;background:var(--area);transform:translateX(-50%) rotate(45deg)}
+.sq .lb{position:absolute;font-size:14px;font-weight:700;white-space:nowrap}
+.sq .ldq{top:0;color:var(--area)}.sq .lfx{top:0;color:var(--ink)}
+.sq .lmn{top:62px;color:var(--min)}.sq .lmx{top:80px;color:var(--max)}
+.cmpw{margin-top:clamp(22px,3vw,36px)}
+.cmph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.cmph h3{margin:0}
+.cmp{height:260px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--pri);color:var(--onpri)}
+.qs{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.qs div{background:var(--pan);border-radius:12px;padding:14px 16px}
+.qs b{display:block;font-family:Alegreya,serif;font-size:19px;margin-bottom:4px}
+.src{font-size:15px;color:var(--mut);margin-top:22px}
+.src a{color:inherit}
+</style>
+<section class="st band" id="v-applet" data-v="applet" hidden>
+  <div class="in">
+    <h2>Applet: Das Flächenstück einklemmen</h2>
+    <p class="lead">Hier siehst du Leibniz’ Abschätzung für eine „allgemein aussehende“ Funktion f. Verschiebe die Stelle x, verändere die Breite h und beobachte, was mit den drei Flächen passiert. Das Applet hilft dir bei Aufgabe 1 und 2.</p>
+    <div class="app">
+      <div>
+        <svg id="g1" class="plot" role="img" aria-label="Graph von f mit dem Flächenstück zwischen x und x+h und den Rechtecken h mal min und h mal max"></svg>
+        <div class="sq" id="q1" aria-hidden="true"></div>
+      </div>
+      <div>
+        <div class="ctl">
+          <label for="x1">Stelle x <output id="x1o">1,40</output></label>
+          <input type="range" id="x1" min="0.2" max="4.5" step="0.01" value="1.4">
+          <label for="h1">Breite h <output id="h1o">2,40</output></label>
+          <input type="range" id="h1" min="0" max="1" step="0.001" value="0.9934">
+          <div class="btns"><button class="pri" id="a1go">h → 0 laufen lassen</button><button id="a1rs">Zurücksetzen</button></div>
+          <label class="chk"><input type="checkbox" id="a1r" checked> Rechtecke h · min und h · max zeigen</label>
+        </div>
+        <div class="iq" id="i1a"></div>
+        <div class="iq" id="i1b"></div>
+        <p class="fxl" id="i1c"></p>
+      </div>
+    </div>
+    <div class="cmpw">
+      <div class="cmph">
+        <h3>Die drei Flächen nebeneinander</h3>
+        <div class="seg" role="group" aria-label="Ansicht"><button id="a1m0" aria-pressed="true">Breite h</button><button id="a1m1" aria-pressed="false">alles geteilt durch h</button></div>
+      </div>
+      <svg id="c1" class="plot cmp" role="img" aria-label="Rechteck h mal min, Flächenstück und Rechteck h mal max nebeneinander"></svg>
+    </div>
+    <div class="qs">
+      <div><b>Einklemmen</b>Warum liegt das Flächenstück immer zwischen den beiden Rechtecken?</div>
+      <div><b>Teilen durch h</b>Schalte auf „alles geteilt durch h“. Was bedeuten die drei Zahlen jetzt?</div>
+      <div><b>h → 0</b>Wohin wandern min, max und der Differenzenquotient? Vergleiche mit f(x).</div>
+    </div>
+    <p class="src">Vorlage: GeoGebra-Applet der Stunde, <a href="https://www.geogebra.org/m/kepg6tpm">geogebra.org/m/kepg6tpm</a></p>
+  </div>
+</section>
+
+<style>
+.notes{display:grid;gap:14px;margin-top:8px}
+.nrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start;background:var(--pan);border-radius:14px;padding:14px}
+@media(max-width:760px){.nrow{grid-template-columns:1fr}}
+.nfr{display:flex;gap:12px;align-items:flex-start}
+.nfr .card{flex:1;cursor:default}
+textarea{width:100%;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:72px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--mut);font-weight:500;min-height:32px;display:flex;align-items:center}
+details p{margin:.3em 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.bau{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.bau button{min-height:40px;padding:6px 12px;font-size:15px;border-radius:20px;background:var(--pan)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#nfall{margin-top:12px}
+</style>
+<section class="st band" id="v-aufgabe-2" data-v="aufgabe-2" hidden>
+  <div class="in">
+    <h2>Aufgabe 2: Jeder Schritt in einem Satz</h2>
+    <div class="task">
+      <p>Notiert zu jedem Fragment einen kurzen Satz, der den Schritt erklärt oder zusammenfasst. Das <a href="#applet">Applet</a> hilft euch dabei. Erst selbst formulieren, dann mit dem Vorschlag vergleichen.</p>
+      <div class="btns"><button id="bauT" aria-expanded="false">Satzbausteine einblenden</button><button id="ncopy">Alle Stichsätze kopieren</button></div>
+      <div class="bau" id="bau" hidden></div>
+      <p class="mut" id="nmsg" aria-live="polite"></p>
+      <textarea id="nfall" rows="8" hidden aria-label="Stichsätze zum Kopieren"></textarea>
+    </div>
+    <div class="notes" id="notes"></div>
+  </div>
+  <div class="in next"><a class="btn pri" href="#sicherung">Weiter zur Sicherung →</a></div>
+</section>
+
+<style>
+.cloze{font-size:18.5px;line-height:2.75;max-width:74ch;font-family:Alegreya,Georgia,serif}
+.cloze select{font:16px "Alegreya Sans",sans-serif;min-height:42px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);vertical-align:middle;max-width:100%}
+.cloze select.ok{border-color:var(--ok);background:var(--okbg)}
+.cloze select.bad{border-color:var(--bad)}
+.tafel{background:#2a2140;color:#f3effa;border-radius:16px;padding:clamp(20px,4vw,40px);margin-top:26px;font-family:Alegreya,Georgia,serif;font-size:19px;line-height:1.6}
+.tafel h3{color:#fff}
+.tafel b{color:#fff;text-decoration:underline;text-decoration-color:#ff9a80;text-underline-offset:4px}
+.tafel .big{font-size:28px;text-align:center;margin-top:14px}
+.tafel .katex{color:#fff}
+</style>
+<section class="st band" id="v-sicherung" data-v="sicherung" hidden>
+  <div class="in">
+    <h2>Sicherung: Die Grundidee in drei Sätzen</h2>
+    <p class="lead">Wählt in jeder Lücke das passende Wort. Wenn alles stimmt, erscheint das Tafelbild.</p>
+    <p class="cloze" id="cloze"></p>
+    <div class="btns"><button class="pri" id="gchk">Überprüfen</button></div>
+    <div class="fb" id="gfb" aria-live="polite"></div>
+    <div class="tafel" id="tafel" hidden>
+      <h3>Tafelbild</h3>
+      <p>In dem Beweis wird gezeigt, dass die <b>Ableitung</b> der <b>Flächenfunktion</b> die Funktion ergibt, unter der die Fläche bestimmt werden soll. Dazu wird ein Flächenstück mit variabler <b>Breite</b> nach oben und unten <b>abgeschätzt</b> und bei <b>Grenzwertbildung</b> betrachtet, wobei obere und untere Abschätzung <b>denselben Wert</b> annehmen. Die Umformung der Abschätzung ergibt den <b>Differenzenquotienten</b> – im Grenzwert also den Differenzialquotienten und damit die gesuchte Ableitung.</p>
+      <p class="big"><span class="m" data-t="A'(x)=f(x)">A′(x) = f(x)</span></p>
+    </div>
+  </div>
+  <div class="in next"><a class="btn pri" href="#hauptsatz">Weiter zum Hauptsatz →</a></div>
+</section>
+
+<section class="st band" id="v-sprinter" data-v="sprinter" hidden>
+  <div class="in">
+    <h2>Für Schnelle: Wenn die Funktion springt</h2>
+    <p class="lead">Je nach Funktion bekommen wir beim Grenzwert h → 0 für „min“ und „max“ kein so praktisches Ergebnis in der Ungleichung. Diese Funktion hat an der Stelle x₀ = 3 einen Sprung. Was geht hier schief? Welche Einschränkung müssten wir an f stellen, damit der Beweisschritt gültig bleibt?</p>
+    <div class="app">
+      <div>
+        <svg id="g2" class="plot" role="img" aria-label="Graph einer Funktion mit Sprungstelle bei x0 gleich 3 und dem Flächenstück zwischen x und x+h"></svg>
+        <div class="sq" id="q2" aria-hidden="true"></div>
+      </div>
+      <div>
+        <div class="ctl">
+          <label for="x2">Stelle x <output id="x2o">2,60</output></label>
+          <input type="range" id="x2" min="0.5" max="4.5" step="0.01" value="2.6">
+          <label for="h2">Breite h <output id="h2o">1,20</output></label>
+          <input type="range" id="h2" min="0" max="1" step="0.001" value="0.9609">
+          <div class="btns"><button class="pri" id="a2go">h → 0 laufen lassen</button><button id="a2x0">x = x₀ setzen</button></div>
+          <label class="chk"><input type="checkbox" id="a2r" checked> Rechtecke zeigen</label>
+        </div>
+        <div class="iq" id="i2a"></div>
+        <div class="iq" id="i2b"></div>
+        <p class="fxl" id="i2c"></p>
+        <p class="warn" id="w2" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="nrow" style="margin-top:26px">
+      <div><h3>Deine Antwort</h3><p class="mut">Probiere zuerst eine Stelle x ≠ 3 und dann genau x = 3. Lass jeweils h gegen 0 laufen.</p></div>
+      <div>
+        <label for="spA" class="sr">Deine Antwort</label>
+        <textarea id="spA" rows="4" placeholder="An der Sprungstelle …"></textarea>
+        <details><summary>Lösungsidee zeigen</summary><p>An der Sprungstelle x₀ strebt min für h → 0 zwar gegen f(x₀), max aber gegen den Wert rechts vom Sprung. Linke und rechte Seite der Abschätzung treffen sich nicht, also wird A′(x₀) nicht „eingeklemmt“. Die Einschränkung: <b>f muss an der Stelle x stetig sein.</b> Ist f auf dem ganzen Intervall stetig, gilt A′(x) = f(x) überall. Bei stückweise stetigen Funktionen gilt es an allen Stellen, an denen f stetig ist.</p></details>
+      </div>
+    </div>
+    <p class="src">Vorlage: GeoGebra-Applet der Stunde, <a href="https://www.geogebra.org/m/m56ya724">geogebra.org/m/m56ya724</a></p>
+  </div>
+</section>
+
+<style>
+.hs{background:#2a2140;color:#f3effa;border-radius:16px;padding:clamp(20px,4vw,40px);margin-top:28px}
+.hs h3{color:#fff}
+.hs .katex{color:#fff;font-size:1.25em}
+.hs p{margin:.5em 0;max-width:70ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-bottom:26px}
+.steps div{background:var(--pan);border-radius:12px;padding:14px 16px}
+.steps b{display:block;font-family:Alegreya,serif;font-size:19px;margin-bottom:4px}
+#hout div{margin:.35em 0}
+#hout b{font-variant-numeric:tabular-nums}
+</style>
+<section class="st band" id="v-hauptsatz" data-v="hauptsatz" hidden>
+  <div class="in">
+    <h2>Vom Beweis zum Hauptsatz</h2>
+    <div class="steps">
+      <div><b>Erkenntnis</b>Für ein Integral suchen wir also eine Funktion, die abgeleitet f ergibt: eine Stammfunktion.</div>
+      <div><b>Fläche von a bis b</b>Wie im ersten Beweisschritt ist das Flächenstück zwischen a und b gleich <span class="m" data-t="A(b)-A(a)">A(b) − A(a)</span>.</div>
+      <div><b>Und die Konstante?</b>Was, wenn die Stammfunktion nicht eindeutig ist, zum Beispiel immer „+ 5“? Probiere es mit dem Regler C aus.</div>
+    </div>
+    <div class="app">
+      <div><svg id="g3" class="plot" role="img" aria-label="Graph der Stammfunktion F von x hoch 2 mit verschiebbarer Konstante C und der Differenz F(b) minus F(a)"></svg></div>
+      <div>
+        <p style="margin-top:0">Beispiel aus der letzten Stunde: <span class="m" data-t="f(x)=x^2">f(x) = x²</span> mit der Stammfunktion <span class="m" data-t="F(x)=\tfrac13x^3+C">F(x) = ⅓x³ + C</span>.</p>
+        <div class="ctl">
+          <label for="ha">untere Grenze a <output id="hao">0,5</output></label>
+          <input type="range" id="ha" min="0" max="1.5" step="0.1" value="0.5">
+          <label for="hb">obere Grenze b <output id="hbo">2,5</output></label>
+          <input type="range" id="hb" min="1.5" max="3" step="0.1" value="2.5">
+          <label for="hc">Konstante C <output id="hco">0</output></label>
+          <input type="range" id="hc" min="-3" max="5" step="0.5" value="0">
+        </div>
+        <div class="iq" id="hout"></div>
+      </div>
+    </div>
+    <div class="hs">
+      <h3>Hauptsatz der Differenzial- und Integralrechnung</h3>
+      <p>Ist f stetig auf <span class="m" data-t="[a\,;\,b]">[a ; b]</span> und F eine Stammfunktion von f, also <span class="m" data-t="F'=f">F′ = f</span>, dann gilt</p>
+      <p style="text-align:center;margin:18px 0"><span class="m d" data-t="\int_a^b f(x)\,dx = F(b)-F(a)">∫ von a bis b f(x) dx = F(b) − F(a)</span></p>
+      <p>Welche Stammfunktion man wählt, ist egal: <span class="m" data-t="(F(b)+C)-(F(a)+C)=F(b)-F(a)">(F(b) + C) − (F(a) + C) = F(b) − F(a)</span>.</p>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const K=window.katex;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=(t,p,d)=>{if(K){try{return K.renderToString(t,{throwOnError:false,displayMode:!!d})}catch(e){}}return d?`<div class="pm">${esc(p)}</div>`:`<i>${esc(p)}</i>`};
+const nf=(v,d=3)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+let S={};try{S=JSON.parse(localStorage.getItem('hdi1')||'{}')||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem('hdi1',JSON.stringify(S))}catch(e){}};
+if(K)$$('.m').forEach(el=>{try{K.render(el.dataset.t,el,{throwOnError:false,displayMode:el.classList.contains('d')})}catch(e){}});
+
+/* ---------- Funktionen ---------- */
+const f1=x=>0.15*x**3-1.5*x**2+4*x+1;
+const C1=[(3-Math.sqrt(1.8))/0.9,(3+Math.sqrt(1.8))/0.9];
+const F1={f:f1,A:x=>0.0375*x**4-0.5*x**3+2*x**2+x,xr:[-0.35,7.3],yr:[-0.9,7.6],sc:7.5,
+  mm(a,b){let lo=Infinity,hi=-Infinity,xl=a,xh=a;for(const t of[a,b,...C1.filter(c=>c>a&&c<b)]){const v=f1(t);if(v<lo){lo=v;xl=t}if(v>hi){hi=v;xh=t}}return{lo,hi,xl,xh}}};
+const J=3;
+const f2=x=>x<=J?0.1*x*x+0.3:0.1*x*x+2.3;
+const F2={f:f2,jump:J,A:x=>x<=J?x**3/30+0.3*x:1.8+(x**3-27)/30+2.3*(x-J),xr:[-0.35,6.4],yr:[-0.7,6.4],sc:6.5,
+  mm(a,b){return{lo:f2(a),xl:a,hi:f2(b),xh:b}}};
+
+/* ---------- Zeichenhilfen ---------- */
+function piece(F,a,b,n,px,py){let d='';for(let i=0;i<=n;i++){const t=a+(b-a)*i/n;if(F.jump!==undefined&&i>0){const tp=a+(b-a)*(i-1)/n;if(tp<=F.jump&&t>F.jump){const u=px(F.jump).toFixed(2);d+=`L${u},${py(F.f(F.jump)).toFixed(2)}L${u},${py(F.f(F.jump+1e-9)).toFixed(2)}`}}d+=`L${px(t).toFixed(2)},${py(F.f(t)).toFixed(2)}`}return d}
+function frame(svg,F){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;const L=44,R=16,T=14,B=38;return{W,H,X:x=>L+(x-F.xr[0])/(F.xr[1]-F.xr[0])*(W-L-R),Y:y=>T+(F.yr[1]-y)/(F.yr[1]-F.yr[0])*(H-T-B)}}
+function axes(fr,F){const{X,Y,W}=fr,y0=Y(0),x0=X(0),yb=Y(F.yr[0]);return`<path class="ax" d="M${X(F.xr[0])},${y0}H${W-6}M${W-13},${y0-5}L${W-6},${y0}L${W-13},${y0+5}M${x0},${yb}V6M${x0-5},13L${x0},6L${x0+5},13"/>`}
+
+/* ---------- Kopfbild ---------- */
+{const X=x=>24+x*58,Y=y=>212-y*40,a=1.4,b=3.8,lo=f1(b),hi=f1(C1[0]);
+ const cv='M'+piece(F1,0,6.6,120,X,Y).slice(1),ar=`M${X(a)},${Y(0)}`+piece(F1,a,b,60,X,Y)+`L${X(b)},${Y(0)}Z`;
+ $('#art').innerHTML=`<svg viewBox="0 0 420 240"><path d="M10,${Y(0)}H412M${X(0)},232V8" stroke="rgba(255,255,255,.45)" stroke-width="1.5" fill="none"/><rect x="${X(a)}" y="${Y(lo)}" width="${X(b)-X(a)}" height="${Y(0)-Y(lo)}" fill="#83a0ff" fill-opacity=".38"/><path d="${ar}" fill="#fff" fill-opacity=".22"/><rect x="${X(a)}" y="${Y(hi)}" width="${X(b)-X(a)}" height="${Y(0)-Y(hi)}" fill="none" stroke="#ff8a6e" stroke-width="2.5"/><path d="${cv}" stroke="#fff" stroke-width="3.2" fill="none"/><g font-family="Alegreya Sans,sans-serif" font-size="16" fill="#e6dff5" text-anchor="middle"><text x="${X(a)}" y="232">x</text><text x="${X(b)}" y="232">x+h</text><text x="${X(b)+30}" y="${Y(hi)+5}" fill="#ffb19e" font-weight="700">max</text><text x="${X(b)+28}" y="${Y(lo)+5}" fill="#b6c7ff" font-weight="700">min</text></g></svg>`;}
+
+/* ---------- Skizzen für die Sortieraufgabe ---------- */
+function thumb(t){const X=x=>30+x*26,Y=y=>110-y*19,a=1.4,b=3.8,lo=f1(b),hi=f1(C1[0]);
+ const ax=`<path class="ax" d="M22,110H198M30,116V8"/>`,cv=`<path class="cv" style="stroke-width:1.8" d="M${piece(F1,0,6.25,80,X,Y).slice(1)}"/>`,ar=`<path class="ar" d="M${X(a)},110${piece(F1,a,b,40,X,Y)}L${X(b)},110Z"/>`;
+ const xl=`<text x="${X(a)}" y="125" text-anchor="middle">x</text><text x="${X(b)}" y="125" text-anchor="middle">x+h</text>`;
+ let s='';
+ if(t===0)s=ax+ar+cv+xl+`<text x="${(X(a)+X(b))/2}" y="125" text-anchor="middle">h</text><text x="196" y="16" text-anchor="end">A(x+h) − A(x)</text><path class="ax" d="M150,20L${X(2.7)},84"/>`;
+ if(t===1)s=ax+ar+cv+xl+`<path class="dl sax" d="M30,${Y(hi)}H${X(C1[0])}M30,${Y(lo)}H${X(b)}"/><text x="27" y="${Y(hi)+4}" text-anchor="end">max</text><text x="27" y="${Y(lo)+4}" text-anchor="end">min</text>`;
+ if(t===2){const w=48,c=[6,76,146];let d=`M76,110`;for(let i=0;i<=40;i++){const x=a+(b-a)*i/40;d+=`L${(76+w*i/40).toFixed(1)},${(110-f1(x)*19).toFixed(1)}`}
+  s=`<path class="ax" d="M2,110H198"/><rect class="rmin" style="fill:var(--mut);stroke:var(--mut)" x="6" y="${110-lo*19}" width="${w}" height="${lo*19}"/><path class="ar" d="${d}L124,110Z"/><rect class="rmin" style="fill:var(--mut);stroke:var(--mut)" x="146" y="${110-hi*19}" width="${w}" height="${hi*19}"/><text x="65" y="96" text-anchor="middle" style="font-size:16px">≤</text><text x="135" y="96" text-anchor="middle" style="font-size:16px">≤</text>`+c.map(v=>`<text x="${v+24}" y="125" text-anchor="middle">h</text>`).join('')+`<text x="30" y="${104-lo*19}" text-anchor="middle">min</text><text x="170" y="${104-hi*19}" text-anchor="middle">max</text>`}
+ return`<svg viewBox="0 0 200 130" class="th" role="img" aria-label="Skizze ${'ABC'[t]}"><style>.th text{font:11.5px 'Alegreya Sans',sans-serif;fill:var(--ink)}</style>${s}</svg>`}
+const IH=[0,1,2].map(thumb);
+
+/* ---------- Aufgabe 1: Sortieren ---------- */
+const R=String.raw;
+const ST=[
+ {h:M('A(x+h)-A(x)','A(x+h) − A(x)',1),p:'A(x+h) − A(x)'},
+ {h:'<p>Die Funktion f hat im Intervall '+M(R`[x\,;\,x+h]`,'[x ; x+h]')+' einen maximalen Wert „max“ und einen minimalen Wert „min“.</p>',p:'Die Funktion f hat im Intervall [x ; x+h] einen maximalen Wert „max“ und einen minimalen Wert „min“.'},
+ {h:M(R`h\cdot\min\;\le\;A(x+h)-A(x)\;\le\;h\cdot\max`,'h · min ≤ A(x+h) − A(x) ≤ h · max',1),p:'h · min ≤ A(x+h) − A(x) ≤ h · max'},
+ {h:M(R`\min\;\le\;\dfrac{A(x+h)-A(x)}{h}\;\le\;\max`,'min ≤ (A(x+h) − A(x)) / h ≤ max',1),p:'min ≤ (A(x+h) − A(x)) / h ≤ max'},
+ {h:'<p>Für '+M(R`h\to 0`,'h → 0')+' gilt:</p>'+M(R`\begin{aligned}\min&\to f(x)\\ \max&\to f(x)\\ \tfrac{A(x+h)-A(x)}{h}&\to A'(x)\end{aligned}`,'min → f(x),  max → f(x),  (A(x+h) − A(x)) / h → A′(x)',1),p:'Für h → 0 gilt: min → f(x), max → f(x), (A(x+h) − A(x)) / h → A′(x)'},
+ {h:'<p>Also gilt:</p>'+M(R`f(x)\;\le\;A'(x)\;\le\;f(x)`,'f(x) ≤ A′(x) ≤ f(x)',1),p:'Also gilt: f(x) ≤ A′(x) ≤ f(x)'},
+ {h:'<p>Das bedeutet:</p>'+M(R`A'(x)=f(x)`,'A′(x) = f(x)',1),p:'Das bedeutet: A′(x) = f(x)'}];
+const HINT=['Genau diese Fläche konnte ich auch durch die Flächenfunktion bestimmen, denn sie ist der Flächeninhalt von 0 bis zu der um h erhöhten Stelle abzüglich des Flächeninhalts von 0 bis zu eben jener Stelle.',
+ 'Die Funktion f wird zweifelsohne in dem Bereich von meiner Stelle bis zu der um h erhöhten Stelle irgendwo einen größten und irgendwo einen kleinsten Wert betragen.',
+ 'Unsere Fläche muss also mindestens so groß sein wie ein Rechteck der Breite h und der Höhe jenes kleinsten Funktionswertes. Sie muss aber auch höchstens so groß sein wie ein Rechteck der Breite h und mit dem größten Wert als Höhe.',
+ 'An dieser Abschätzung führte ich eine Rechenoperation aus, bei der ich alle Terme durch den Wert h teilte.',
+ 'Nun ließ ich meiner Phantasie freien Lauf und stellte mir den Wert h immer kleiner und kleiner werdend vor.',
+ 'Dabei bemerkte ich, dass die linke und die rechte Seite meiner Abschätzung sich einander immer weiter annäherten und schließlich sogar denselben Wert betrugen.',
+ 'Auch der mittlere Teil erfüllte nun genau die Definition der Ableitung und brachte mich dadurch zum Ziel.'];
+const PARA=['1','2','2','3','4','4','4'],ROT=[-1.6,1.2,-.8,1.7,-1.2,.7,-.5];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const okArr=(a,n)=>Array.isArray(a)&&a.length===n;
+function initSort(force){if(force||!okArr(S.pf,7)||!okArr(S.pi,7)){S.pf=Array(7).fill(null);S.pi=Array(7).fill(null)}
+ if(force||!okArr(S.fo,7)||!okArr(S.io,3)){let o;do{o=shuffle([0,1,2,3,4,5,6])}while(o.some((v,i)=>v===i&&i<3)&&Math.random()<.9);S.fo=o;S.io=shuffle([0,1,2])}save()}
+initSort(false);
+const area=$('#sortArea');let sel=null,marks=false;
+const arr=k=>k==='f'?S.pf:S.pi;
+function card(k,id,placed){const on=sel&&sel.k===k&&sel.id===id;
+ return`<div class="card ${k}${on?' sel':''}" data-k="${k}" data-id="${id}" draggable="true" tabindex="0" role="button" aria-pressed="${on}" style="--r:${ROT[id]}deg" aria-label="${k==='f'?'Fragment':'Bild'}">${k==='f'?ST[id].h:IH[id]}${placed?'<button class="x" data-ret aria-label="Zurück in den Stapel">×</button>':''}</div>`}
+function slotCls(k,r){if(!marks)return'';const v=arr(k)[r];if(k==='f')return v===null?'':(v===r?'ok':'bad');if(r<3)return v===null?'':(v===r?'ok':'bad');return v===null?'':'bad'}
+function renderSort(){const uF=new Set(S.pf),uI=new Set(S.pi);
+ const pf=S.fo.filter(i=>!uF.has(i)),pi=S.io.filter(i=>!uI.has(i));
+ $('#poolF').innerHTML=pf.length?pf.map(i=>card('f',i)).join(''):'<p class="empty">Alle Fragmente liegen auf dem Brett.</p>';
+ $('#poolI').innerHTML=pi.length?pi.map(i=>card('i',i)).join(''):'<p class="empty">Alle Bilder sind verteilt.</p>';
+ $('#board').innerHTML=S.pf.map((f,r)=>`<div class="brow"><span class="nr">${r+1}</span><div class="slot sf ${slotCls('f',r)}" data-k="f" data-r="${r}" tabindex="0" aria-label="Feld ${r+1} für ein Fragment">${f===null?'<span class="ph">Fragment hier ablegen</span>':card('f',f,1)}</div><div class="slot si ${slotCls('i',r)}" data-k="i" data-r="${r}" tabindex="0" aria-label="Feld ${r+1} für ein Bild">${S.pi[r]===null?'<span class="ph">Bild?</span>':card('i',S.pi[r],1)}</div></div>`).join('');
+ if(sel)area.dataset.pick=sel.k;else delete area.dataset.pick}
+function place(k,id,r){const A=arr(k),from=A.indexOf(id),occ=A[r];A[r]=id;if(from>=0&&from!==r)A[from]=occ;sel=null;marks=false;$('#sfb').textContent='';$('#sfb').className='fb';save();renderSort()}
+function unplace(k,id){const A=arr(k),i=A.indexOf(id);if(i>=0)A[i]=null;sel=null;marks=false;save();renderSort()}
+area.addEventListener('click',e=>{
+ const ret=e.target.closest('[data-ret]');if(ret){const c=ret.closest('.card');unplace(c.dataset.k,+c.dataset.id);return}
+ const c=e.target.closest('.card'),slot=e.target.closest('.slot'),pool=e.target.closest('.pool');
+ if(slot&&sel&&sel.k===slot.dataset.k&&!(c&&c.dataset.k===sel.k&&+c.dataset.id===sel.id)){place(sel.k,sel.id,+slot.dataset.r);return}
+ if(c){const k=c.dataset.k,id=+c.dataset.id;sel=sel&&sel.k===k&&sel.id===id?null:{k,id};renderSort();return}
+ if(pool&&sel){unplace(sel.k,sel.id)}});
+area.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card,.slot')){e.preventDefault();e.target.click()}});
+area.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;sel={k:c.dataset.k,id:+c.dataset.id};try{e.dataTransfer.setData('text/plain','x');e.dataTransfer.effectAllowed='move'}catch(_){}area.dataset.pick=sel.k});
+area.addEventListener('dragover',e=>{if(!sel)return;const s=e.target.closest('.slot');if((s&&s.dataset.k===sel.k)||e.target.closest('.pool'))e.preventDefault()});
+area.addEventListener('drop',e=>{if(!sel)return;e.preventDefault();const s=e.target.closest('.slot');if(s&&s.dataset.k===sel.k)place(sel.k,sel.id,+s.dataset.r);else if(e.target.closest('.pool'))unplace(sel.k,sel.id)});
+area.addEventListener('dragend',()=>{if(sel){sel=null;renderSort()}});
+function check(){marks=true;sel=null;renderSort();
+ const nF=S.pf.filter((v,r)=>v===r).length,eF=S.pf.filter(v=>v===null).length,nI=[0,1,2].filter(r=>S.pi[r]===r).length,xI=S.pi.slice(3).some(v=>v!==null),fb=$('#sfb');
+ if(nF===7&&nI===3&&!xI){fb.className='fb win';fb.innerHTML='<b>Hervorragend!</b> Das Manuskript ist wieder vollständig. Weiter mit Aufgabe 2: Notiert zu jedem Schritt einen Stichsatz.'}
+ else{fb.className='fb';fb.innerHTML=`<b>${nF} von 7</b> Schritten stehen an der richtigen Stelle${eF?` (${eF} ${eF===1?'Feld ist':'Felder sind'} noch leer)`:''}. Bilder: <b>${nI} von 3</b> richtig zugeordnet${xI?', und mindestens ein Bild liegt bei einem Schritt ohne Bild':''}. Grüne Felder stimmen, rote noch nicht.`}}
+$('#schk').onclick=check;
+$('#stip').onclick=()=>{const r=S.pf.findIndex((v,i)=>v!==i),fb=$('#sfb');fb.className='fb';
+ if(r>=0)fb.innerHTML=`<b>Tipp zu Schritt ${r+1}:</b> Leibniz schreibt dazu: „${HINT[r]}“ <button class="lnk" data-goto="${PARA[r]}">Im Brief zeigen</button>`;
+ else if(!(S.pi.every((v,r)=>r<3?v===r:v===null)))fb.innerHTML='<b>Tipp zu den Bildern:</b> Die Schritte stimmen! Es gibt nur drei Bilder. Überlegt, in welchen Schritten von einer Fläche, von max und min oder von Rechtecken die Rede ist. Nur dort passt ein Bild.';
+ else fb.innerHTML='Alles richtig, du brauchst keinen Tipp mehr.'};
+let armed=0,armT=0;$('#ssol').onclick=e=>{const b=e.currentTarget;if(!armed){armed=1;b.textContent='Wirklich? Nochmal tippen';clearTimeout(armT);armT=setTimeout(()=>{armed=0;b.textContent='Lösung zeigen'},4000);return}
+ armed=0;b.textContent='Lösung zeigen';S.pf=[0,1,2,3,4,5,6];S.pi=[0,1,2,null,null,null,null];save();check()};
+$('#smix').onclick=()=>{initSort(true);sel=null;marks=false;$('#sfb').textContent='';$('#sfb').className='fb';renderSort()};
+renderSort();
+
+/* ---------- Applets ---------- */
+const hOf=st=>st.hmin*(st.hmax/st.hmin)**st.s;
+function drawApp(st){const F=st.F,fr=frame(st.svg,F);if(!fr)return;const{X,Y}=fr,x=st.x,h=hOf(st),b=x+h,m=F.mm(x,b),y0=Y(0);
+ let s=axes(fr,F);
+ if(st.rect)s+=`<rect class="rmin" x="${X(x)}" y="${Y(m.lo)}" width="${X(b)-X(x)}" height="${y0-Y(m.lo)}"/>`;
+ s+=`<path class="ar" d="M${X(x)},${y0}${piece(F,x,b,90,X,Y)}L${X(b)},${y0}Z"/>`;
+ if(st.rect){s+=`<rect class="rmax" x="${X(x)}" y="${Y(m.hi)}" width="${X(b)-X(x)}" height="${y0-Y(m.hi)}"/><path class="dl smin" d="M${X(0)},${Y(m.lo)}H${X(x)}"/><path class="dl smax" d="M${X(0)},${Y(m.hi)}H${X(x)}"/>`;
+  let l1=Y(m.hi)+5,l2=Y(m.lo)+5;if(l2-l1<15){const c=(l1+l2)/2;l1=c-8;l2=c+8}
+  s+=`<text class="tmax" x="${X(0)-6}" y="${l1}" text-anchor="end">max</text><text class="tmin" x="${X(0)-6}" y="${l2}" text-anchor="end">min</text>`}
+ s+=`<path class="cv" d="M${piece(F,F.xr[0],F.xr[1],300,X,Y).slice(1)}"/>`;
+ if(F.jump!==undefined)s+=`<circle class="dot" cx="${X(J)}" cy="${Y(F.f(J))}" r="4.5"/><circle class="odot" cx="${X(J)}" cy="${Y(F.f(J+1e-9))}" r="4.5"/><text class="mut" x="${X(J)+7}" y="${y0-7}">x₀</text>`;
+ if(st.rect)s+=`<circle class="pmax" cx="${X(m.xh)}" cy="${Y(m.hi)}" r="4.5"/><circle class="pmin" cx="${X(m.xl)}" cy="${Y(m.lo)}" r="4.5"/>`;
+ const xa=X(x),xb=X(b),cl=xb-xa<46;
+ s+=`<path class="ax" d="M${xa},${y0-5}V${y0+5}M${xb},${y0-5}V${y0+5}"/><text x="${cl?xa-3:xa}" y="${y0+20}" text-anchor="${cl?'end':'middle'}">x</text><text x="${cl?xb+3:xb}" y="${y0+20}" text-anchor="${cl?'start':'middle'}">x+h</text>`;
+ if(xb-xa>90)s+=`<text class="mut" x="${(xa+xb)/2}" y="${y0+20}" text-anchor="middle">h</text>`;
+ st.svg.innerHTML=s}
+function drawCmp(st){const svg=st.cmp;if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const F=st.F,x=st.x,h=hOf(st),b=x+h,m=F.mm(x,b),A=F.A(b)-F.A(x),dq=A/h,dv=st.div,colW=W/3,base=H-50,ys=(H-86)/F.yr[1];
+ const U=Math.min(120,colW-44),w=Math.max(1.5,dv?U:h/st.hmax*U),cx=i=>colW*(i+.5),narrow=colW<140;
+ let s=`<path class="ax" d="M6,${base}H${W-6}"/>`;
+ s+=`<rect class="rmin" x="${cx(0)-w/2}" y="${base-m.lo*ys}" width="${w}" height="${m.lo*ys}"/>`;
+ const l=cx(1)-w/2;s+=`<path class="ar" d="M${l},${base}${piece(F,x,b,60,t=>l+(t-x)/h*w,v=>base-v*ys)}L${l+w},${base}Z"/>`;
+ if(dv)s+=`<path class="dl sar" d="M${l-8},${base-dq*ys}H${l+w+8}"/>`;
+ s+=`<rect class="rmax" x="${cx(2)-w/2}" y="${base-m.hi*ys}" width="${w}" height="${m.hi*ys}"/>`;
+ s+=`<text class="le" x="${colW}" y="${base-14}" text-anchor="middle">≤</text><text class="le" x="${2*colW}" y="${base-14}" text-anchor="middle">≤</text>`;
+ const v=dv?[m.lo,dq,m.hi]:[h*m.lo,A,h*m.hi],cl=['tmin','tar','tmax'],tops=[m.lo,m.hi,m.hi];
+ s+=v.map((z,i)=>`<text class="${cl[i]}" x="${cx(i)}" y="${base-tops[i]*ys-9}" text-anchor="middle">${nf(z)}</text>`).join('');
+ const nm=dv?['min',narrow?'Diff.-quotient':'Differenzenquotient','max']:['h · min',narrow?'Flächenstück':'A(x+h) − A(x)','h · max'];
+ s+=nm.map((t,i)=>`<text x="${cx(i)}" y="${base+20}" text-anchor="middle">${t}</text><text class="mut" x="${cx(i)}" y="${base+40}" text-anchor="middle">Breite ${dv?'1':'h'}</text>`).join('');
+ svg.innerHTML=s}
+function sqInit(st){const F=st.F;let t='';for(let i=0;i<=Math.floor(F.sc);i++){const p=i/F.sc*100;t+=`<span class="tl" style="left:${p}%"></span><span class="tk" style="left:${p}%">${i}</span>`}
+ st.sq.innerHTML=`<div class="tr"></div>${t}<span class="mk fx"></span><span class="mk mn"></span><span class="mk mx"></span><span class="mk dq"></span><span class="lb lfx">f(x)</span><span class="lb ldq">Differenzenquotient</span><span class="lb lmn">min</span><span class="lb lmx">max</span>`}
+function sqUpd(st,v){const q=c=>st.sq.querySelector(c),P=z=>Math.max(0,Math.min(100,z/st.F.sc*100));
+ for(const[c,z]of[['.fx',v.fx],['.mn',v.lo],['.mx',v.hi],['.dq',v.dq]])q(c).style.left=P(z)+'%';
+ const lab=(c,z,o)=>{const e=q(c),p=P(z);e.style.left=p+'%';e.style.transform=`translateX(${p<14?-8:p>84?-92:-50+o}%)`};
+ lab('.lfx',v.fx,0);lab('.ldq',v.dq,0);lab('.lmn',v.lo,0);lab('.lmx',v.hi,0);
+ const near=Math.abs(P(v.fx)-P(v.dq))<22;q('.lfx').style.top=near?'17px':'0'}
+function readout(st){const F=st.F,x=st.x,h=hOf(st),b=x+h,m=F.mm(x,b),A=F.A(b)-F.A(x),dq=A/h,fx=F.f(x);
+ st.ox.textContent=nf(x,2);st.oh.textContent=nf(h,h<0.1?3:2);
+ st.i1.innerHTML=`<span class="c-min">h · min = <b>${nf(h*m.lo)}</b></span><span>≤</span><span class="c-ar">A(x+h) − A(x) = <b>${nf(A)}</b></span><span>≤</span><span class="c-max">h · max = <b>${nf(h*m.hi)}</b></span>`;
+ st.i2.innerHTML=`<span class="c-min">min = <b>${nf(m.lo)}</b></span><span>≤</span><span class="c-ar"><span class="fr"><span>A(x+h) − A(x)</span><span>h</span></span> = <b>${nf(dq)}</b></span><span>≤</span><span class="c-max">max = <b>${nf(m.hi)}</b></span>`;
+ st.i3.innerHTML=`Zum Vergleich: f(x) = <b>${nf(fx)}</b> &nbsp;·&nbsp; Abstand max − min = <b>${nf(m.hi-m.lo)}</b>`;
+ if(st.warn)st.warn.textContent=h<0.05&&m.hi-m.lo>0.5?'Obwohl h winzig ist, bleiben min und max weit auseinander!':'';
+ sqUpd(st,{lo:m.lo,hi:m.hi,dq,fx})}
+function mkApp(o){const st={F:o.F,hmin:o.hmin,hmax:o.hmax,svg:$(o.g),cmp:o.c?$(o.c):null,sq:$(o.q),i1:$(o.i+'a'),i2:$(o.i+'b'),i3:$(o.i+'c'),warn:o.w?$(o.w):null,ox:$(o.xs+'o'),oh:$(o.hs+'o'),xs:$(o.xs),hs:$(o.hs),rect:true,div:false,raf:0};
+ st.x=+st.xs.value;st.s=+st.hs.value;st.x0=st.x;st.s0=st.s;sqInit(st);
+ st.upd=()=>{st.hs.value=st.s;st.xs.value=st.x;readout(st);drawApp(st);drawCmp(st)};
+ st.stop=()=>{if(st.raf){cancelAnimationFrame(st.raf);st.raf=0}};
+ st.xs.addEventListener('input',()=>{st.x=+st.xs.value;st.upd()});
+ st.hs.addEventListener('input',()=>{st.stop();st.s=+st.hs.value;st.upd()});
+ $(o.r).addEventListener('change',e=>{st.rect=e.target.checked;st.upd()});
+ $(o.go).addEventListener('click',()=>{st.stop();if(RM.matches||st.s<=0){st.s=0;st.upd();return}const s0=st.s,t0=performance.now(),D=3000*Math.max(.35,s0);
+  const step=t=>{const k=Math.min(1,(t-t0)/D);st.s=s0*(1-k);st.upd();st.raf=k<1?requestAnimationFrame(step):0};st.raf=requestAnimationFrame(step)});
+ st.ro=new ResizeObserver(()=>{drawApp(st);drawCmp(st)});st.ro.observe(st.svg);if(st.cmp)st.ro.observe(st.cmp);
+ st.upd();return st}
+const A1=mkApp({F:F1,hmin:.005,hmax:2.5,g:'#g1',c:'#c1',q:'#q1',i:'#i1',xs:'#x1',hs:'#h1',r:'#a1r',go:'#a1go'});
+$('#a1rs').onclick=()=>{A1.stop();A1.x=A1.x0;A1.s=A1.s0;A1.upd()};
+const seg=dv=>{A1.div=dv;$('#a1m0').setAttribute('aria-pressed',!dv);$('#a1m1').setAttribute('aria-pressed',dv);drawCmp(A1)};
+$('#a1m0').onclick=()=>seg(false);$('#a1m1').onclick=()=>seg(true);
+const A2=mkApp({F:F2,hmin:.005,hmax:1.5,g:'#g2',q:'#q2',i:'#i2',w:'#w2',xs:'#x2',hs:'#h2',r:'#a2r',go:'#a2go'});
+$('#a2x0').onclick=()=>{A2.stop();A2.x=J;A2.upd()};
+$('#spA').value=S.sp||'';$('#spA').addEventListener('input',e=>{S.sp=e.target.value;save()});
+
+/* ---------- Aufgabe 2: Stichsätze ---------- */
+const SUG=['Das Flächenstück unter f zwischen x und x+h lässt sich mit der Flächenfunktion als Differenz A(x+h) − A(x) schreiben.',
+ 'Im Intervall [x ; x+h] nimmt f einen kleinsten Wert min und einen größten Wert max an.',
+ 'Das Flächenstück ist mindestens so groß wie das Rechteck h · min und höchstens so groß wie das Rechteck h · max.',
+ 'Weil h > 0 ist, darf man die Ungleichung durch h teilen. In der Mitte entsteht der Differenzenquotient von A.',
+ 'Wird h immer kleiner, streben min und max gegen f(x) und der Differenzenquotient gegen die Ableitung A′(x).',
+ 'A′(x) ist zwischen f(x) und f(x) eingeklemmt.',
+ 'Also ist A′(x) = f(x): Die Ableitung der Flächenfunktion ist die Funktion f selbst.'];
+const BAU=['Das Flächenstück zwischen x und x+h','lässt sich schreiben als','Im Intervall [x ; x+h]','nach unten abschätzen','nach oben abschätzen','Rechteck mit der Breite h und der Höhe','Weil h > 0 ist,','durch h teilen','Differenzenquotient','Für h → 0','strebt gegen','ist eingeschlossen zwischen','Daraus folgt:','Ableitung der Flächenfunktion'];
+if(!okArr(S.notes,7))S.notes=Array(7).fill('');
+$('#notes').innerHTML=ST.map((s,i)=>`<div class="nrow"><div class="nfr"><span class="nr">${i+1}</span><div class="card f">${s.h}</div></div><div><label for="n${i}" class="sr">Stichsatz zu Schritt ${i+1}</label><textarea id="n${i}" rows="2" placeholder="Dein Satz zu Schritt ${i+1} …"></textarea><details><summary>Vorschlag zeigen</summary><p>${esc(SUG[i])}</p></details></div></div>`).join('');
+ST.forEach((_,i)=>{$('#n'+i).value=S.notes[i]||''});
+let lastTA=null;
+$('#notes').addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA')lastTA=e.target});
+$('#notes').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'){S.notes[+e.target.id.slice(1)]=e.target.value;save()}});
+$('#bau').innerHTML=BAU.map(b=>`<button data-b="${esc(b)}">${esc(b)}</button>`).join('');
+$('#bauT').onclick=e=>{const o=$('#bau').hidden;$('#bau').hidden=!o;e.currentTarget.setAttribute('aria-expanded',o);e.currentTarget.textContent=o?'Satzbausteine ausblenden':'Satzbausteine einblenden'};
+$('#bau').addEventListener('click',e=>{const b=e.target.closest('button[data-b]');if(!b)return;
+ const ta=lastTA||$$('#notes textarea').find(t=>!t.value)||$('#n0'),ins=b.dataset.b,st=ta.selectionStart??ta.value.length,en=ta.selectionEnd??st,pre=ta.value.slice(0,st),sp=pre&&!/\s$/.test(pre)?' ':'';
+ ta.value=pre+sp+ins+' '+ta.value.slice(en);const p=(pre+sp+ins+' ').length;ta.focus();try{ta.setSelectionRange(p,p)}catch(_){}ta.dispatchEvent(new Event('input',{bubbles:true}))});
+$('#ncopy').onclick=async()=>{const t='Hauptsatz der Integralrechnung – Stichsätze zum Beweis\n\n'+ST.map((s,i)=>`${i+1}. ${s.p}\n   ${(S.notes[i]||'–').trim()}`).join('\n\n');
+ try{await navigator.clipboard.writeText(t);$('#nmsg').textContent='Kopiert. Du kannst den Text jetzt einfügen, zum Beispiel in Moodle.';$('#nfall').hidden=true}
+ catch(e){const f=$('#nfall');f.hidden=false;f.value=t;f.focus();f.select();$('#nmsg').textContent='Automatisches Kopieren ist hier nicht erlaubt. Der Text ist unten markiert, kopiere ihn selbst.'}};
+
+/* ---------- Sicherung: Lückentext ---------- */
+const GP=[['Ableitung','Stammfunktion','Steigung'],['Flächenfunktion','Tangentenfunktion','Umkehrfunktion'],['Breite','Höhe','Steigung'],['abgeschätzt','abgeleitet','verschoben'],['Grenzwertbildung','Multiplikation','Spiegelung'],['denselben Wert','den Wert 0','unterschiedliche Werte'],['Differenzenquotienten','Funktionswert','Flächeninhalt']];
+const TXT='In dem Beweis wird gezeigt, dass die {0} der {1} die Funktion ergibt, unter der die Fläche bestimmt werden soll. Dazu wird ein Flächenstück mit variabler {2} nach oben und unten {3} und bei {4} betrachtet, wobei obere und untere Abschätzung {5} annehmen. Die Umformung der Abschätzung ergibt den {6} – im Grenzwert also den Differenzialquotienten und damit die gesuchte Ableitung.';
+if(!okArr(S.gaps,7))S.gaps=Array(7).fill('');
+$('#cloze').innerHTML=TXT.replace(/\{(\d)\}/g,(_,i)=>{i=+i;const o=GP[i].map((w,j)=>[w,j]),r=i%3,ord=[...o.slice(r),...o.slice(0,r)];
+ return`<select id="gap${i}" aria-label="Lücke ${i+1}"><option value="">…</option>${ord.map(([w,j])=>`<option value="${j}">${esc(w)}</option>`).join('')}</select>`});
+GP.forEach((_,i)=>{const s=$('#gap'+i);s.value=S.gaps[i]||'';s.addEventListener('change',()=>{S.gaps[i]=s.value;s.classList.remove('ok','bad');save()})});
+$('#gchk').onclick=()=>{let ok=0;GP.forEach((_,i)=>{const s=$('#gap'+i),g=s.value==='0';s.classList.toggle('ok',g);s.classList.toggle('bad',!g);ok+=g});
+ const fb=$('#gfb');if(ok===GP.length){fb.className='fb win';fb.innerHTML='<b>Alles richtig!</b> Übertragt das Tafelbild in euer Heft.';$('#tafel').hidden=false}
+ else{fb.className='fb';fb.innerHTML=`<b>${ok} von ${GP.length}</b> Lücken sind richtig. Schaut euch die rot markierten noch einmal an.`;$('#tafel').hidden=true}};
+
+/* ---------- Hauptsatz ---------- */
+const H3={xr:[-0.6,3.9],yr:[-4.5,15.5]};
+const sg=v=>v<0?'− '+nf(-v,1):'+ '+nf(v,1);
+function drawH(){const a=+$('#ha').value,b=+$('#hb').value,C=+$('#hc').value,G=x=>x**3/3+C,d=(b**3-a**3)/3;
+ $('#hao').textContent=nf(a,1);$('#hbo').textContent=nf(b,1);$('#hco').textContent=C===0?'0':sg(C).replace(' ','');
+ $('#hout').innerHTML=`<div>F(b) − F(a) = (⅓ · ${nf(b,1)}³ ${sg(C)}) − (⅓ · ${nf(a,1)}³ ${sg(C)}) = <b class="c-max">${nf(d)}</b></div><div class="mut">Der Summand C hebt sich immer weg. Jede Stammfunktion liefert dasselbe Ergebnis: den Flächeninhalt unter f zwischen a und b.</div>`;
+ const svg=$('#g3'),fr=frame(svg,H3);if(!fr)return;const{X,Y}=fr,y0=Y(0);
+ const cd=c=>'M'+Array.from({length:141},(_,i)=>{const x=H3.xr[0]+(H3.xr[1]-H3.xr[0])*i/140;return X(x).toFixed(1)+','+Y(x**3/3+c).toFixed(1)}).join('L');
+ let s=axes(fr,H3);
+ if(C!==0)s+=`<path class="cv ref" d="${cd(0)}"/><text class="mut" x="${X(2.55)+8}" y="${Y(2.55**3/3)+16}">C = 0</text>`;
+ s+=`<path class="cv" d="${cd(C)}"/><path class="dl sax" d="M${X(a)},${Y(G(a))}H${X(b)}"/><path class="brk" d="M${X(b)},${Y(G(a))}V${Y(G(b))}"/>`;
+ s+=`<text class="tmax" transform="translate(${X(b)+18},${(Y(G(a))+Y(G(b)))/2}) rotate(-90)" text-anchor="middle">F(b) − F(a)</text>`;
+ s+=`<circle class="dot" cx="${X(a)}" cy="${Y(G(a))}" r="4.5"/><circle class="dot" cx="${X(b)}" cy="${Y(G(b))}" r="4.5"/><circle class="pmin" cx="${X(0)}" cy="${Y(C)}" r="4"/><text class="tmin" x="${X(0)-7}" y="${Y(C)+5}" text-anchor="end">C</text>`;
+ s+=`<path class="ax" d="M${X(a)},${y0-5}V${y0+5}M${X(b)},${y0-5}V${y0+5}"/><text x="${X(a)}" y="${y0+20}" text-anchor="middle">a</text><text x="${X(b)}" y="${y0+20}" text-anchor="middle">b</text>`;
+ svg.innerHTML=s}
+['#ha','#hb','#hc'].forEach(id=>$(id).addEventListener('input',drawH));
+const roH=new ResizeObserver(drawH);roH.observe($('#g3'));drawH();
+
+/* ---------- Navigation ---------- */
+const VIEWS=['brief','aufgabe-1','applet','aufgabe-2','sicherung','sprinter','hauptsatz'];
+let pendHL=null;
+function show(scroll){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='brief';
+ $$('.st').forEach(s=>{s.hidden=s.dataset.v!==v});
+ $$('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const cur=$('.tabs a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(v==='brief'&&pendHL!==null){const g=pendHL;pendHL=null;$$('#letter p').forEach(p=>p.classList.toggle('hl',p.dataset.p===g));const el=$(`#letter p[data-p="${g}"]`);if(el)el.scrollIntoView({block:'center'});return}
+ if(scroll){const t=$('#tabs').getBoundingClientRect().top+scrollY;if(scrollY>t)scrollTo(0,t)}}
+addEventListener('hashchange',()=>show(true));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(!g)return;pendHL=g.dataset.goto;if(location.hash==='#brief')show(false);else location.hash='brief'});
+show(false);
+}
+</script>
+</body>
+</html>

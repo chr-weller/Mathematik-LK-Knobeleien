@@ -1,8 +1,16 @@
-# Mathematik-LK · Knobeleien und Weiterführendes
+# Mathematik-LK · Unterricht, Knobeleien und Weiterführendes
 
-Interaktive Knobelseiten zum Weiterdenken im Mathematik-Leistungskurs.
+Interaktive Seiten für den Unterricht und zum Weiterdenken im Mathematik-Leistungskurs.
 
 **Direkt im Browser öffnen:** https://chr-weller.github.io/Mathematik-LK-Knobeleien/
+
+## Unterricht
+
+| Thema | Datei |
+|---|---|
+| Hauptsatz der Integralrechnung | `hauptsatz-integralrechnung.html` |
+
+## Knobeleien und Weiterführendes
 
 | Thema | Datei |
 |---|---|
