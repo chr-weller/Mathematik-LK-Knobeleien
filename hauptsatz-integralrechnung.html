@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hauptsatz der Integralrechnung</title>
-<meta name="claude:search" content="Interaktive Lernumgebung zum Hauptsatz der Integralrechnung für die Oberstufe. Lernende lesen einen fiktiven Brief von Leibniz an Newton, sortieren die Fragmente eines zerrissenen Beweismanuskripts samt Skizzen, erkunden im Applet, wie ein Flächenstück zwischen zwei Rechtecken eingeklemmt wird, wenn h gegen 0 geht, und sichern die Beweisidee mit Stichsätzen und Lückentext. Dazu eine Zusatzaufgabe zu unstetigen Funktionen und der Hauptsatz in der Form F(b) − F(a).">
+<meta name="claude:search" content="Interaktive Lernumgebung zum Hauptsatz der Integralrechnung für die Oberstufe. Lernende lesen einen fiktiven Brief von Leibniz an Newton, sortieren die Fragmente eines zerrissenen Beweismanuskripts samt Skizzen, erkunden im Applet, wie ein Flächenstück zwischen zwei Rechtecken eingeklemmt wird, wenn h gegen 0 geht, und sichern die Beweisidee in einem Lückentext. Dazu eine Zusatzaufgabe zu unstetigen Funktionen und der Hauptsatz in der Form F(b) − F(a).">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
@@ -55,9 +55,8 @@ button:hover,.btn:hover{border-color:var(--mut)}
   </div>
   <nav class="in tabs" id="tabs" aria-label="Stationen">
     <a href="#brief">Der Brief</a>
-    <a href="#aufgabe-1">Aufgabe 1: Sortieren</a>
+    <a href="#aufgabe-1">Sortieren</a>
     <a href="#applet">Applet</a>
-    <a href="#aufgabe-2">Aufgabe 2: Stichsätze</a>
     <a href="#sicherung">Sicherung</a>
     <a href="#sprinter">Für Schnelle</a>
     <a href="#hauptsatz">Hauptsatz</a>
@@ -96,7 +95,7 @@ button:hover,.btn:hover{border-color:var(--mut)}
         <p>Gegeben ist eine Funktion f und ihre Flächenfunktion A: <span class="m" data-t="A(x)">A(x)</span> ist der Flächeninhalt zwischen f und der x-Achse auf dem Intervall <span class="m" data-t="[0\,;\,x]">[0 ; x]</span>.</p>
         <p>Leibniz will zeigen:</p>
         <p class="goal"><span class="m" data-t="A'(x)=f(x)">A′(x) = f(x)</span></p>
-        <p>Lies den Brief genau. In Aufgabe 1 baust du aus seinen Worten den mathematischen Beweis zusammen.</p>
+        <p>Lies den Brief genau. Beim Sortieren baust du aus seinen Worten den mathematischen Beweis zusammen.</p>
       </div>
       <div class="box">
         <h3>Leibniz und Newton</h3>
@@ -108,7 +107,7 @@ button:hover,.btn:hover{border-color:var(--mut)}
       </div>
     </aside>
   </div>
-  <div class="in next"><a class="btn pri" href="#aufgabe-1">Weiter zu Aufgabe 1 →</a></div>
+  <div class="in next"><a class="btn pri" href="#aufgabe-1">Weiter zum Sortieren →</a></div>
 </section>
 
 <style>
@@ -151,26 +150,16 @@ button:hover,.btn:hover{border-color:var(--mut)}
 .fb.win{background:var(--okbg)}
 .lnk{min-height:0;padding:2px 8px;font-size:15px;margin-left:4px}
 .sbtn{margin-top:18px}
-.bhint{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;background:var(--pri);color:var(--onpri);border-radius:16px;padding:20px 24px;margin-bottom:24px;max-width:900px}
-.bhint div{flex:1 1 380px}
-.bhint strong{display:block;font-family:Alegreya,Georgia,serif;font-size:clamp(24px,3vw,30px);line-height:1.1;margin-bottom:6px}
-.bhint p{margin:0;font-size:18px}
-.bhint .btn{background:var(--onpri);color:var(--pri);border-color:var(--onpri);font-weight:700;font-size:18px;padding:10px 22px}
+.bhint{background:var(--hl);border-radius:10px;padding:10px 16px;margin-bottom:20px;max-width:900px}
 </style>
 <section class="st band" id="v-aufgabe-1" data-v="aufgabe-1" hidden>
   <div class="in">
-    <h2>Aufgabe 1: Das zerrissene Manuskript</h2>
+    <h2>Das zerrissene Manuskript</h2>
     <div class="task">
       <p>Sortiert die Fragmente des zerrissenen Beweismanuskripts so, dass der von Leibniz beschriebene Beweis entsteht. Links entsteht die Spalte mit den mathematischen Schritten, rechts die Spalte mit den passenden Bildern. <b>Achtung:</b> Nicht zu jedem Fragment gibt es ein Bild!</p>
       <p class="mut">So geht’s: Tippe ein Fragment an und danach das Feld, in das es gehören soll. Am Computer kannst du auch ziehen. Mit × legst du ein Fragment zurück. Besprecht eure Reihenfolge mit dem Partner, bevor ihr überprüft.</p>
     </div>
-    <div class="bhint" role="note">
-      <div>
-        <strong>Der Brief ist eure Bauanleitung!</strong>
-        <p>Leibniz beschreibt jeden Beweisschritt in Worten. Geht beim Sortieren immer wieder zurück zum Brief und sucht die passende Stelle. Euer Brett bleibt dabei erhalten.</p>
-      </div>
-      <a class="btn" href="#brief">Zum Brief →</a>
-    </div>
+    <p class="bhint" role="note">↑ Orientiert euch beim Sortieren am Brief von Leibniz. Ihr findet ihn jederzeit oben im Reiter <b>„Der Brief“</b>, euer Brett bleibt dabei erhalten.</p>
     <div id="sortArea">
       <div class="pool" id="pool">
         <h3>Fragmente</h3>
@@ -191,7 +180,7 @@ button:hover,.btn:hover{border-color:var(--mut)}
     </div>
     <div class="fb" id="sfb" aria-live="polite"></div>
   </div>
-  <div class="in next"><a class="btn pri" href="#aufgabe-2">Weiter zu Aufgabe 2 →</a></div>
+  <div class="in next"><a class="btn pri" href="#sicherung">Weiter zur Sicherung →</a></div>
 </section>
 
 <style>
@@ -252,7 +241,7 @@ output{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
 <section class="st band" id="v-applet" data-v="applet" hidden>
   <div class="in">
     <h2>Applet: Das Flächenstück einklemmen</h2>
-    <p class="lead">Hier siehst du Leibniz’ Abschätzung für eine „allgemein aussehende“ Funktion f. Verschiebe die Stelle x, verändere die Breite h und beobachte, was mit den drei Flächen passiert. Das Applet hilft dir bei Aufgabe 1 und 2.</p>
+    <p class="lead">Hier siehst du Leibniz’ Abschätzung für eine „allgemein aussehende“ Funktion f. Verschiebe die Stelle x, verändere die Breite h und beobachte, was mit den drei Flächen passiert. Das Applet hilft dir beim Sortieren.</p>
     <div class="app">
       <div>
         <svg id="g1" class="plot" role="img" aria-label="Graph von f mit dem Flächenstück zwischen x und x+h und den Rechtecken h mal min und h mal max"></svg>
@@ -289,35 +278,14 @@ output{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
 </section>
 
 <style>
-.notes{display:grid;gap:14px;margin-top:8px}
 .nrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start;background:var(--pan);border-radius:14px;padding:14px}
 @media(max-width:760px){.nrow{grid-template-columns:1fr}}
-.nfr{display:flex;gap:12px;align-items:flex-start}
-.nfr .card{flex:1;cursor:default}
 textarea{width:100%;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:72px}
 details{margin-top:8px}
 summary{cursor:pointer;color:var(--mut);font-weight:500;min-height:32px;display:flex;align-items:center}
 details p{margin:.3em 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
-.bau{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
-.bau button{min-height:40px;padding:6px 12px;font-size:15px;border-radius:20px;background:var(--pan)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#nfall{margin-top:12px}
 </style>
-<section class="st band" id="v-aufgabe-2" data-v="aufgabe-2" hidden>
-  <div class="in">
-    <h2>Aufgabe 2: Jeder Schritt in einem Satz</h2>
-    <div class="task">
-      <p>Notiert zu jedem Fragment einen kurzen Satz, der den Schritt erklärt oder zusammenfasst. Das <a href="#applet">Applet</a> hilft euch dabei. Erst selbst formulieren, dann mit dem Vorschlag vergleichen.</p>
-      <div class="btns"><button id="bauT" aria-expanded="false">Satzbausteine einblenden</button><button id="ncopy">Alle Stichsätze kopieren</button></div>
-      <div class="bau" id="bau" hidden></div>
-      <p class="mut" id="nmsg" aria-live="polite"></p>
-      <textarea id="nfall" rows="8" hidden aria-label="Stichsätze zum Kopieren"></textarea>
-    </div>
-    <div class="notes" id="notes"></div>
-  </div>
-  <div class="in next"><a class="btn pri" href="#sicherung">Weiter zur Sicherung →</a></div>
-</section>
-
 <style>
 .cloze{font-size:18.5px;line-height:2.75;max-width:74ch;font-family:Alegreya,Georgia,serif}
 .cloze select{font:16px "Alegreya Sans",sans-serif;min-height:42px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);vertical-align:middle;max-width:100%}
@@ -518,7 +486,7 @@ area.addEventListener('drop',e=>{if(!sel)return;e.preventDefault();const s=e.tar
 area.addEventListener('dragend',()=>{if(sel){sel=null;renderSort()}});
 function check(){marks=true;sel=null;renderSort();
  const nF=S.pf.filter((v,r)=>v===r).length,eF=S.pf.filter(v=>v===null).length,nI=[0,1,2].filter(r=>S.pi[r]===r).length,xI=S.pi.slice(3).some(v=>v!==null),fb=$('#sfb');
- if(nF===7&&nI===3&&!xI){fb.className='fb win';fb.innerHTML='<b>Hervorragend!</b> Das Manuskript ist wieder vollständig. Weiter mit Aufgabe 2: Notiert zu jedem Schritt einen Stichsatz.'}
+ if(nF===7&&nI===3&&!xI){fb.className='fb win';fb.innerHTML='<b>Hervorragend!</b> Das Manuskript ist wieder vollständig. Weiter geht es mit der Sicherung.'}
  else{fb.className='fb';fb.innerHTML=`<b>${nF} von 7</b> Schritten stehen an der richtigen Stelle${eF?` (${eF} ${eF===1?'Feld ist':'Felder sind'} noch leer)`:''}. Bilder: <b>${nI} von 3</b> richtig zugeordnet${xI?', und mindestens ein Bild liegt bei einem Schritt ohne Bild':''}. Grüne Felder stimmen, rote noch nicht.`}}
 $('#schk').onclick=check;
 $('#stip').onclick=()=>{const r=S.pf.findIndex((v,i)=>v!==i),fb=$('#sfb');fb.className='fb';
@@ -593,30 +561,6 @@ const A2=mkApp({F:F2,hmin:.005,hmax:1.5,g:'#g2',q:'#q2',i:'#i2',w:'#w2',xs:'#x2'
 $('#a2x0').onclick=()=>{A2.stop();A2.x=J;A2.upd()};
 $('#spA').value=S.sp||'';$('#spA').addEventListener('input',e=>{S.sp=e.target.value;save()});
 
-/* ---------- Aufgabe 2: Stichsätze ---------- */
-const SUG=['Das Flächenstück unter f zwischen x und x+h lässt sich mit der Flächenfunktion als Differenz A(x+h) − A(x) schreiben.',
- 'Im Intervall [x ; x+h] nimmt f einen kleinsten Wert min und einen größten Wert max an.',
- 'Das Flächenstück ist mindestens so groß wie das Rechteck h · min und höchstens so groß wie das Rechteck h · max.',
- 'Weil h > 0 ist, darf man die Ungleichung durch h teilen. In der Mitte entsteht der Differenzenquotient von A.',
- 'Wird h immer kleiner, streben min und max gegen f(x) und der Differenzenquotient gegen die Ableitung A′(x).',
- 'A′(x) ist zwischen f(x) und f(x) eingeklemmt.',
- 'Also ist A′(x) = f(x): Die Ableitung der Flächenfunktion ist die Funktion f selbst.'];
-const BAU=['Das Flächenstück zwischen x und x+h','lässt sich schreiben als','Im Intervall [x ; x+h]','nach unten abschätzen','nach oben abschätzen','Rechteck mit der Breite h und der Höhe','Weil h > 0 ist,','durch h teilen','Differenzenquotient','Für h → 0','strebt gegen','ist eingeschlossen zwischen','Daraus folgt:','Ableitung der Flächenfunktion'];
-if(!okArr(S.notes,7))S.notes=Array(7).fill('');
-$('#notes').innerHTML=ST.map((s,i)=>`<div class="nrow"><div class="nfr"><span class="nr">${i+1}</span><div class="card f">${s.h}</div></div><div><label for="n${i}" class="sr">Stichsatz zu Schritt ${i+1}</label><textarea id="n${i}" rows="2" placeholder="Dein Satz zu Schritt ${i+1} …"></textarea><details><summary>Vorschlag zeigen</summary><p>${esc(SUG[i])}</p></details></div></div>`).join('');
-ST.forEach((_,i)=>{$('#n'+i).value=S.notes[i]||''});
-let lastTA=null;
-$('#notes').addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA')lastTA=e.target});
-$('#notes').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'){S.notes[+e.target.id.slice(1)]=e.target.value;save()}});
-$('#bau').innerHTML=BAU.map(b=>`<button data-b="${esc(b)}">${esc(b)}</button>`).join('');
-$('#bauT').onclick=e=>{const o=$('#bau').hidden;$('#bau').hidden=!o;e.currentTarget.setAttribute('aria-expanded',o);e.currentTarget.textContent=o?'Satzbausteine ausblenden':'Satzbausteine einblenden'};
-$('#bau').addEventListener('click',e=>{const b=e.target.closest('button[data-b]');if(!b)return;
- const ta=lastTA||$$('#notes textarea').find(t=>!t.value)||$('#n0'),ins=b.dataset.b,st=ta.selectionStart??ta.value.length,en=ta.selectionEnd??st,pre=ta.value.slice(0,st),sp=pre&&!/\s$/.test(pre)?' ':'';
- ta.value=pre+sp+ins+' '+ta.value.slice(en);const p=(pre+sp+ins+' ').length;ta.focus();try{ta.setSelectionRange(p,p)}catch(_){}ta.dispatchEvent(new Event('input',{bubbles:true}))});
-$('#ncopy').onclick=async()=>{const t='Hauptsatz der Integralrechnung – Stichsätze zum Beweis\n\n'+ST.map((s,i)=>`${i+1}. ${s.p}\n   ${(S.notes[i]||'–').trim()}`).join('\n\n');
- try{await navigator.clipboard.writeText(t);$('#nmsg').textContent='Kopiert. Du kannst den Text jetzt einfügen, zum Beispiel in Moodle.';$('#nfall').hidden=true}
- catch(e){const f=$('#nfall');f.hidden=false;f.value=t;f.focus();f.select();$('#nmsg').textContent='Automatisches Kopieren ist hier nicht erlaubt. Der Text ist unten markiert, kopiere ihn selbst.'}};
-
 /* ---------- Sicherung: Lückentext ---------- */
 const GP=[['Ableitung','Stammfunktion','Steigung'],['Flächenfunktion','Tangentenfunktion','Umkehrfunktion'],['Breite','Höhe','Steigung'],['abgeschätzt','abgeleitet','verschoben'],['Grenzwertbildung','Multiplikation','Spiegelung'],['denselben Wert','den Wert 0','unterschiedliche Werte'],['Differenzenquotienten','Funktionswert','Flächeninhalt']];
 const TXT='In dem Beweis wird gezeigt, dass die {0} der {1} die Funktion ergibt, unter der die Fläche bestimmt werden soll. Dazu wird ein Flächenstück mit variabler {2} nach oben und unten {3} und bei {4} betrachtet, wobei obere und untere Abschätzung {5} annehmen. Die Umformung der Abschätzung ergibt den {6} – im Grenzwert also den Differenzialquotienten und damit die gesuchte Ableitung.';
@@ -647,7 +591,7 @@ function drawH(){const a=+$('#ha').value,b=+$('#hb').value,C=+$('#hc').value,G=x
 const roH=new ResizeObserver(drawH);roH.observe($('#g3'));drawH();
 
 /* ---------- Navigation ---------- */
-const VIEWS=['brief','aufgabe-1','applet','aufgabe-2','sicherung','sprinter','hauptsatz'];
+const VIEWS=['brief','aufgabe-1','applet','sicherung','sprinter','hauptsatz'];
 let pendHL=null;
 function show(scroll){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='brief';
  $$('.st').forEach(s=>{s.hidden=s.dataset.v!==v});
